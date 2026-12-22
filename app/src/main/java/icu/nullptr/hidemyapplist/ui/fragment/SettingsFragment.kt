@@ -282,6 +282,12 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
             toggle.isEnabled = false
             toggle.setOnPreferenceChangeListener { _, value ->
                 if (uidChanging) return@setOnPreferenceChangeListener false
+                if (ServiceClient.serviceVersionName != BuildConfig.VERSION_NAME ||
+                    ServiceClient.getManagerWorkMode() != Constants.MANAGER_WORK_MODE_OK) {
+                    toggle.isChecked = ConfigManager.uidFilterEnabled
+                    toggle.summary = getString(R.string.uid_filter_waiting_backend)
+                    return@setOnPreferenceChangeListener false
+                }
                 val enabled = value as Boolean
                 uidChanging = true
                 toggle.isEnabled = false
@@ -315,8 +321,10 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
                     }
                     uidChanging = false
                     toggle.isChecked = ConfigManager.uidFilterEnabled
-                    toggle.isEnabled = ServiceClient.serviceVersionName == BuildConfig.VERSION_NAME
+                    toggle.isEnabled = ServiceClient.serviceVersionName == BuildConfig.VERSION_NAME &&
+                        ServiceClient.getManagerWorkMode() == Constants.MANAGER_WORK_MODE_OK
                     toggle.summary = if (success) UidFilterStatus.summary(runCatching { ServiceClient.uidFilterStatus }.getOrDefault("UNAVAILABLE"))
+                        else if (!toggle.isEnabled) getString(R.string.uid_filter_waiting_backend)
                         else "⚠️ 操作未完成，请重试"
                 }
                 false
@@ -580,13 +588,20 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), PreferenceFragmen
                     val toggle = findPreference<SwitchPreferenceCompat>("uidFilterSwitch")
                     val status = withContext(Dispatchers.IO) {
                         runCatching {
-                            if (ServiceClient.serviceVersionName == BuildConfig.VERSION_NAME) ServiceClient.uidFilterStatus else null
+                            if (ServiceClient.serviceVersionName == BuildConfig.VERSION_NAME) {
+                                if (ServiceClient.getManagerWorkMode() == Constants.MANAGER_WORK_MODE_OK) ServiceClient.uidFilterStatus
+                                else "INITIALIZING"
+                            } else null
                         }.getOrNull()
                     }
                     if (!uidChanging && toggle != null) {
-                        toggle.isEnabled = status != null
-                        if (status != null) toggle.isChecked = ConfigManager.uidFilterEnabled
-                        toggle.summary = status?.let(UidFilterStatus::summary) ?: "⚠️ 后端未连接或版本不匹配"
+                        toggle.isEnabled = status != null && status != "INITIALIZING"
+                        if (status != null && status != "INITIALIZING") toggle.isChecked = ConfigManager.uidFilterEnabled
+                        toggle.summary = when {
+                            status == "INITIALIZING" -> getString(R.string.uid_filter_waiting_backend)
+                            status != null -> UidFilterStatus.summary(status)
+                            else -> "⚠️ 后端未连接或版本不匹配"
+                        }
                     }
                     delay(1000)
                 }

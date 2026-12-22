@@ -2,6 +2,7 @@ package org.frknkrc44.hma_oss.ui.fragment
 
 import android.annotation.SuppressLint
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import android.view.View
 import android.widget.TextView
@@ -45,6 +46,7 @@ import icu.nullptr.hidemyapplist.ui.viewmodel.AppSettingsViewModel
 import icu.nullptr.hidemyapplist.util.PackageHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.frknkrc44.hma_oss.R
@@ -272,6 +274,12 @@ class AppSettingsV2Fragment : Fragment(R.layout.fragment_settings) {
             reason == "SHARED_UID_OPT_OUT" -> getString(R.string.uid_filter_fail_shared_opt_out)
             reason == "INVALID_UID" -> getString(R.string.uid_filter_fail_invalid_uid)
             reason == "WAITING_BOOT" -> getString(R.string.uid_filter_fail_waiting_boot)
+            reason == "BACKEND_NOT_READY" -> getString(R.string.uid_filter_fail_backend_not_ready)
+            reason == "PUBLISHER_PENDING" -> getString(R.string.uid_filter_fail_publisher_pending)
+            reason.startsWith("PUBLISHER_ERROR:") -> {
+                val detail = reason.removePrefix("PUBLISHER_ERROR:").trim()
+                getString(R.string.uid_filter_fail_publisher_error, detail)
+            }
             else -> getString(R.string.uid_filter_fail_unavailable)
         }
 
@@ -396,8 +404,19 @@ class AppSettingsV2Fragment : Fragment(R.layout.fragment_settings) {
                             uidStateJob?.cancel()
                             uidStateJob = viewLifecycleOwner.lifecycleScope.launch {
                                 try {
-                                    val reason = withContext(Dispatchers.IO) {
+                                    var reason = withContext(Dispatchers.IO) {
                                         ServiceClient.diagnoseUidFilterForPackage(pack.app)
+                                    }
+                                    if (reason == "BACKEND_NOT_READY") {
+                                        showUidPopup(getString(R.string.uid_filter_waiting_backend))
+                                        val deadline = SystemClock.elapsedRealtime() + 90_000L
+                                        while (reason == "BACKEND_NOT_READY" &&
+                                            SystemClock.elapsedRealtime() < deadline) {
+                                            delay(500)
+                                            reason = withContext(Dispatchers.IO) {
+                                                ServiceClient.diagnoseUidFilterForPackage(pack.app)
+                                            }
+                                        }
                                     }
                                     val active = reason == "ACTIVE"
                                     singleUidEffectiveActive = active

@@ -18,6 +18,10 @@
     <string name="uid_filter_fail_waiting_boot">Cannot enable UID filtering: system boot is still completing</string>
     <string name="uid_filter_fail_unavailable">Cannot enable UID filtering: backend unavailable or publish failed</string>
     <string name="uid_filter_default_global_off_hint">Saved default preference; enable global UID filtering in Settings to take effect</string>
+    <string name="uid_filter_fail_backend_not_ready">Cannot enable UID filtering: system service is still initializing, please try again shortly</string>
+    <string name="uid_filter_fail_publisher_pending">Cannot enable UID filtering: rules are still being published, please try again shortly</string>
+    <string name="uid_filter_fail_publisher_error">Cannot enable UID filtering: rule publishing failed (%1$s)</string>
+    <string name="uid_filter_waiting_backend">⏳ System service is still initializing, waiting…</string>
 
     <string name="title_home">Home</string>
     <string name="title_logs">Logs</string>

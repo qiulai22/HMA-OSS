@@ -70,6 +70,14 @@ class UidPolicyPublisher(
 
     private fun publishWhenReady(version: Long, failures: Int) {
         if (synchronized(schedulingLock) { version != requestVersion }) return
+        val workMode = service.getManagerWorkMode()
+        if (workMode == Constants.MANAGER_WORK_MODE_LOADING ||
+            workMode == Constants.MANAGER_WORK_MODE_UNKNOWN) {
+            // Presets and hooks are still being initialized during system_server startup.
+            // Do not publish partial rules; retry until the service finishes loading.
+            defer(version, failures, 1000, "PENDING")
+            return
+        }
         val config = service.getConfig()
         if (config.uidFilterEnabled && config.uidFilterRevision == 3 &&
             !SystemProperties.getBoolean("sys.boot_completed", false)) {
@@ -108,8 +116,13 @@ class UidPolicyPublisher(
     }
 
     fun diagnosePackage(packageName: String, waitTimeoutMs: Long = 5000L): String {
-        if (service.getManagerWorkMode() != Constants.MANAGER_WORK_MODE_OK) {
-            return "PUBLISHER_ERROR:Manager work mode not OK"
+        val workMode = service.getManagerWorkMode()
+        if (workMode != Constants.MANAGER_WORK_MODE_OK) {
+            if (workMode == Constants.MANAGER_WORK_MODE_LOADING ||
+                workMode == Constants.MANAGER_WORK_MODE_UNKNOWN) {
+                return "BACKEND_NOT_READY"
+            }
+            return "PUBLISHER_ERROR:Manager work mode $workMode"
         }
         val deadline = System.currentTimeMillis() + waitTimeoutMs
         synchronized(completionLock) {
