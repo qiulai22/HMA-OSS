@@ -140,7 +140,7 @@ hma_mm_backup() {
     done
     echo verified > "$HMA_MM_BACKUP/backup-verified" || return 1
     echo BACKUP_VERIFIED > "$HMA_MM_BACKUP/status.txt" || return 1
-    ui_print "- HMA manager backup verified: $HMA_MM_BACKUP"
+    ui_print "- HMA 管理器备份已校验：$HMA_MM_BACKUP"
 }
 
 hma_mm_restore_data() {
@@ -178,7 +178,7 @@ hma_mm_restore() {
 
 hma_mm_rollback() {
     local result MODPATH="$HMA_MM_BACKUP/recovery"
-    ui_print "- Restoring the previous HMA manager and configuration"
+    ui_print "- 正在恢复原有的 HMA 管理器与配置"
     if test -n "$(pm list packages --user -1 "$HMA_MM_PKG" 2>/dev/null)"; then
         hma_mm_command pm uninstall "$HMA_MM_PKG" >> "$HMA_MM_BACKUP/rollback.log" 2>&1 || return 1
     fi
@@ -186,7 +186,7 @@ hma_mm_rollback() {
     hma_mm_restore original >> "$HMA_MM_BACKUP/rollback.log" 2>&1 || return 1
     HMA_MM_REMOVED=0
     echo ROLLED_BACK > "$HMA_MM_BACKUP/status.txt"
-    ui_print "- Previous HMA manager and configuration restored"
+    ui_print "- 已恢复原有的 HMA 管理器与配置"
 }
 
 hma_mm_fail() {
@@ -194,11 +194,11 @@ hma_mm_fail() {
     if [ "$HMA_MM_REMOVED" = 1 ]; then
         if ! hma_mm_rollback; then
             echo RECOVERY_REQUIRED > "$HMA_MM_BACKUP/status.txt"
-            ui_print "! Restore the saved APK/data from: $HMA_MM_BACKUP"
+            ui_print "! 请从以下目录恢复已保存的 APK 与数据：$HMA_MM_BACKUP"
         fi
         HMA_MM_REMOVED=0
     fi
-    abort "! HMA manager migration stopped at $phase. Backup: $HMA_MM_BACKUP"
+    abort "! HMA 管理器迁移中断于「$phase」，备份位置：$HMA_MM_BACKUP"
 }
 
 hma_mm_on_exit() {
@@ -207,7 +207,7 @@ hma_mm_on_exit() {
     if [ "$HMA_MM_REMOVED" = 1 ]; then
         if ! hma_mm_rollback; then
             echo RECOVERY_REQUIRED > "$HMA_MM_BACKUP/status.txt"
-            ui_print "! Recovery backup: $HMA_MM_BACKUP"
+            ui_print "! 恢复备份：$HMA_MM_BACKUP"
         fi
         [ "$code" -ne 0 ] || code=1
     fi
@@ -216,33 +216,33 @@ hma_mm_on_exit() {
 
 hma_install_manager() {
     local apk="$1" output user
-    HMA_MM_USERS="$(hma_mm_users)" || abort "! Cannot enumerate Android users; existing manager and data retained"
+    HMA_MM_USERS="$(hma_mm_users)" || abort "! 无法枚举 Android 用户；已保留现有管理器与数据"
     HMA_MM_FIRST="$(printf '%s\n' "$HMA_MM_USERS" | head -n 1)"
     if [ -z "$HMA_MM_FIRST" ]; then
-        ui_print "- Installing HMA manager for user 0"
-        hma_mm_install_apk 0 "$apk" 1 || abort "! HMA manager installation failed"
+        ui_print "- 正在为用户 0 安装 HMA 管理器"
+        hma_mm_install_apk 0 "$apk" 1 || abort "! HMA 管理器安装失败"
         return 0
     fi
-    ui_print "- Updating HMA manager for user $HMA_MM_FIRST"
+    ui_print "- 正在为用户 $HMA_MM_FIRST 更新 HMA 管理器"
     output="$(hma_mm_install_apk "$HMA_MM_FIRST" "$apk" 1)" && {
         printf '%s\n' "$output"
         return 0
     }
     printf '%s\n' "$output"
     printf '%s\n' "$output" | grep -F 'INSTALL_FAILED_UPDATE_INCOMPATIBLE' >/dev/null || \
-        abort "! HMA manager update failed; existing app and configuration retained"
+        abort "! HMA 管理器更新失败；已保留现有应用与配置"
     # Credential-encrypted data cannot be completely backed up for locked users.
     for user in $HMA_MM_USERS; do
         output="$(hma_mm_command am get-started-user-state "$user")" || \
-            abort "! Cannot check user $user; existing manager and data retained"
+            abort "! 无法检查用户 $user 的状态；已保留现有管理器与数据"
         case "$output" in
             RUNNING_UNLOCKED*) ;;
-            *) abort "! Unlock Android user $user before signature migration; existing manager and data retained" ;;
+            *) abort "! 请先解锁用户 $user 再进行签名迁移；已保留现有管理器与数据" ;;
         esac
     done
-    ui_print "- Signature migration: backing up HMA manager and configuration"
+    ui_print "- 正在执行签名迁移：备份 HMA 管理器与配置"
     hma_mm_backup >> "$MODPATH/manager-migration.log" 2>&1 || hma_mm_fail backup
-    ui_print "- Backup verified: $HMA_MM_BACKUP"
+    ui_print "- 备份校验完成：$HMA_MM_BACKUP"
     printf '%s\n' "$output" > "$HMA_MM_BACKUP/original-install-error.txt"
     hma_mm_command pm uninstall "$HMA_MM_PKG" >> "$HMA_MM_BACKUP/migration.log" 2>&1 || hma_mm_fail uninstall
     HMA_MM_REMOVED=1
@@ -251,6 +251,6 @@ hma_install_manager() {
     hma_mm_restore "$MODPATH/migration/manager-cert.der" >> "$HMA_MM_BACKUP/migration.log" 2>&1 || hma_mm_fail restore
     HMA_MM_REMOVED=0
     echo MIGRATED_AND_VERIFIED > "$HMA_MM_BACKUP/status.txt"
-    ui_print "- HMA manager configuration restored and verified for all installed users"
-    ui_print "- Recovery backup retained: $HMA_MM_BACKUP"
+    ui_print "- 所有已安装用户的 HMA 管理器配置均已恢复并校验"
+    ui_print "- 恢复备份已保留：$HMA_MM_BACKUP"
 }

@@ -9,8 +9,6 @@ ORIG_DESC_FIX=$(printf '%s\n' "$ORIG_DESC" | sed 's/[&/\]/\\&/g')
 
 STATUS_FILE=$(printf '%s' /data/misc/hide_my_applist_*/status.json)
 
-echo "Status file: $STATUS_FILE"
-
 if [ -z "$STATUS_FILE" ] || [ ! -s "$STATUS_FILE" ]; then
     MODE="0"
 else
@@ -18,13 +16,11 @@ else
 fi
 
 case "$MODE" in
-    1) STATUS="[✅ System service loaded]" ;;
-    2) STATUS="[⚠️ Sick mode - Disabled hooks]" ;;
-    3) STATUS="[⏳ Loading]" ;;
-    4) STATUS="[❌ System service crashed]"  ;;
-    *) STATUS="[❓ Unknown]" ;;
+    1) STATUS="[✅ 运行中]" ;;
+    2) STATUS="[⚠️ 兼容模式]" ;;
+    3) STATUS="[⏳ 启动中]" ;;
+    4) STATUS="[❌ 服务异常]" ;;
+    *) STATUS="[❔ 等待服务]" ;;
 esac
-
-echo "Detected status: $STATUS"
 
 sed -i "s/^description=.*/description=$STATUS $ORIG_DESC_FIX/" "$MODDIR/module.prop"

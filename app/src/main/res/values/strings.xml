@@ -5,8 +5,8 @@
     <string name="uid_filter_per_app">UID filtering</string>
     <string name="uid_filter_per_app_single_summary">Takes effect after closing and reopening the target app</string>
     <string name="uid_filter_per_app_bulk_summary">Enabled with app hiding by default (takes effect after target restart)</string>
-    <string name="app_uid_filter_enabled_active">✅✅Hiding enabled, UID filtering enabled</string>
-    <string name="app_uid_filter_enabled_inactive">✅❌Hiding enabled, UID filtering disabled</string>
+    <string name="app_uid_filter_enabled_active">Hidden · UID filtering active</string>
+    <string name="app_uid_filter_enabled_inactive">Hidden · UID filtering off</string>
     <string name="uid_filter_fail_system_app">Cannot enable UID filtering: system apps are not supported</string>
     <string name="uid_filter_fail_shared_system">Cannot enable UID filtering: shared UID includes a system or excluded app</string>
     <string name="uid_filter_fail_excluded">Cannot enable UID filtering: excluded module or root manager</string>

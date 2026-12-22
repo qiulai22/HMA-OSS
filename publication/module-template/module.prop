@@ -5,6 +5,6 @@ versionCode=7304679
 minSdkVersion=29
 author=frknkrc44 & Moderate-Qi
 updateJson=https://moderate-qi.github.io/updates/hma-oss-uid/update.json
-description=System service loaded by HMA; optional scoped ARM64 UID filtering
+description=HMA-OSS 的 Zygisk 系统服务，提供应用隐藏与 ARM64 UID 过滤
 entrypoint=org.frknkrc44.hma_oss.zygote.ZygoteEntry
 attachNativeLibs=false

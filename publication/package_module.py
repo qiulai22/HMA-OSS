@@ -21,10 +21,10 @@ files={f.relative_to(template).as_posix():f.read_bytes() for f in template.rglob
 files.update({'classes.dex':backend,'manager.apk':a.manager.read_bytes(),'zygisk/arm64-v8a.so':a.native.read_bytes(),'module.prop':metadata,
               'migration/helper.dex':a.helper.read_bytes(),'migration/manager-cert.der':a.certificate.read_bytes()})
 verify='''# Resource checks consumed by the installer.
-ui_print "- Verify module resources"
+ui_print "- 正在校验模块资源"
 do_verify() {
-    [ -f "$MODPATH/$1" ] || abort "! Module resource '$1' not found"
-    (echo "$2  $MODPATH/$1" | sha256sum -c - >/dev/null 2>&1) || abort "! Module resource '$1' verify failed"
+    [ -f "$MODPATH/$1" ] || abort "! 缺少模块资源：$1"
+    (echo "$2  $MODPATH/$1" | sha256sum -c - >/dev/null 2>&1) || abort "! 模块资源校验失败：$1"
 }
 '''
 for name,data in sorted(files.items()):

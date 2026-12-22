@@ -7,16 +7,16 @@ APK_FILE="$MODDIR/manager.apk"
 
 # reload module status first (regardless of launch outcome)
 sh "$MODDIR/update_desc.sh"
-echo "- Updated module status"
+echo "- 已更新模块状态"
 
 install_pkg() {
   pm install --user $1 $APK_FILE 2>&1
 
-  [ $? -ne 0 ] && echo "! Cannot install the manager app for user "$1 || true
+  [ $? -ne 0 ] && echo "! 无法为用户 $1 安装管理器应用" || true
 }
 
 launch_pkg() {
-  echo "- Launching HMA-OSS manager on user "$1
+  echo "- 正在为用户 $1 启动 HMA-OSS 管理器"
   am start -n $PKG/$ACTIVITY --user $1
 }
 
@@ -30,5 +30,5 @@ for user in $(pm list users | cut -f1 -d: | cut -f2 -d{ | tail -n +2)
     fi
 done
 
-echo "- Manager app not found, installing for user 0"
+echo "- 未找到管理器应用，正在为用户 0 安装"
 install_pkg 0 && launch_pkg 0

@@ -6,7 +6,7 @@ if (
     trap 'exit 143' TERM HUP
     hma_install_manager "$MODPATH/manager.apk"
 ); then
-    ui_print "- HMA manager installation complete"
+    ui_print "- HMA 管理器安装完成"
 else
-    abort "! HMA manager installation stopped; see migration log and retained backup"
+    abort "! HMA 管理器安装中断；请查看迁移日志和已保留的备份"
 fi

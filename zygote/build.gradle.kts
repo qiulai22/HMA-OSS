@@ -149,7 +149,7 @@ zygisk {
     id = "hma_oss_zygisk"
     name = "HMA-OSS Zygisk"
     author = "frknkrc44"
-    description = "A Zygisk module to hide your app list, settings, package installers and some more."
+    description = "HMA-OSS 的 Zygisk 系统服务，提供应用隐藏与 ARM64 UID 过滤"
     entrypoint = "org.frknkrc44.hma_oss.zygote.ZygoteEntry"
     archiveName = "${rootProject.name}-ZYGISK-${android.defaultConfig.versionName}"
     updateJson = "https://furkank.net/hma_oss_update_checker.json"
