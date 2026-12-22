@@ -5,6 +5,6 @@ versionCode=@VERSION_CODE@
 minSdkVersion=29
 author=frknkrc44 & Moderate-Qi
 updateJson=https://raw.githubusercontent.com/qiulai22/HMA-OSS/master/update.json
-description=HMA-OSS UID @MODULE_VERSION@ · 应用隐藏与 ARM64 UID 过滤
+description=[⏳ 启动中]
 entrypoint=org.frknkrc44.hma_oss.zygote.ZygoteEntry
 attachNativeLibs=false

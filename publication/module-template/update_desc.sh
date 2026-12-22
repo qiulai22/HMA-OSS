@@ -4,9 +4,6 @@
 #  instead of 'sh update_desc.sh' after cd
 MODDIR="${0%/*}"
 
-ORIG_DESC=$(grep "^description=" "$MODDIR/module.prop.bak" | cut -d= -f2-)
-ORIG_DESC_FIX=$(printf '%s\n' "$ORIG_DESC" | sed 's/[&/\]/\\&/g')
-
 STATUS_FILE=$(printf '%s' /data/misc/hide_my_applist_*/status.json)
 
 if [ -z "$STATUS_FILE" ] || [ ! -s "$STATUS_FILE" ]; then
@@ -47,7 +44,9 @@ for uid_active in /data/misc/hide_my_applist_*/uid_scope/active; do
 done
 
 if [ -n "$UID_STATE" ]; then
-    sed -i "s/^description=.*/description=$STATUS $UID_STATE $ORIG_DESC_FIX/" "$MODDIR/module.prop"
+    DESC="$STATUS $UID_STATE"
 else
-    sed -i "s/^description=.*/description=$STATUS $ORIG_DESC_FIX/" "$MODDIR/module.prop"
+    DESC="$STATUS"
 fi
+
+sed -i "s/^description=.*/description=$DESC/" "$MODDIR/module.prop"

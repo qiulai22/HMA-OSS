@@ -436,7 +436,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
 
         fetchLatestUpdate { updateInfo ->
-            if (updateInfo.versionName != BuildConfig.VERSION_NAME) {
+            val latestVersion = updateInfo.versionName.trim().removePrefix("v").removePrefix("V")
+            val currentVersion = BuildConfig.VERSION_NAME.trim().removePrefix("v").removePrefix("V")
+            if (latestVersion != currentVersion) {
                 withContext(Dispatchers.Main) {
                     MaterialAlertDialogBuilder(requireContext())
                         .setCancelable(false)
