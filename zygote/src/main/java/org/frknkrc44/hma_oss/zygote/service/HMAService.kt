@@ -763,7 +763,8 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
                 }
             }
         }
-        uidPublisher.schedule()
+        // Installed packages changed; UID rules must be recomputed even if config is identical.
+        uidPublisher.schedule(force = true)
     }
 
     override fun getPackagesForPreset(presetName: String) =
@@ -839,7 +840,8 @@ class HMAService(val pms: IPackageManager, val pmn: Any?) : IHMAService.Stub() {
             ensureFileIsRW(presetCacheFileNew, true)
             presetCacheFileNew.writeText(dataHolder.presetCache.toString())
             logD(TAG) { "Preset cache synced" }
-            uidPublisher.schedule()
+            // Preset membership can change hidden targets even when the config is unchanged.
+            uidPublisher.schedule(force = true)
         } catch (cause: Throwable) {
             logE(TAG, cause) { "Failed to write into preset cache file" }
         }

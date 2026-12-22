@@ -50,7 +50,33 @@ object BuildConfig {
 ''',
     'Utils.kt': '''package icu.nullptr.hidemyapplist.common
 import org.frknkrc44.hma_oss.zygote.service.Pms
-object Constants { const val MANAGER_WORK_MODE_OK = 1 }
+object Constants {
+    const val MANAGER_WORK_MODE_UNKNOWN = 0
+    const val MANAGER_WORK_MODE_OK = 1
+    const val MANAGER_WORK_MODE_NO_HOOKS = 2
+    const val MANAGER_WORK_MODE_LOADING = 3
+    const val MANAGER_WORK_MODE_CRASHED = 4
+}
+class AppConfig(
+    var uidFilterForApp: Boolean = true,
+    var useWhitelist: Boolean = false,
+    var excludeSystemApps: Boolean = true,
+    var extraAppList: List<String> = listOf(),
+    var extraOppositeAppList: List<String> = listOf(),
+    var applyTemplates: List<String> = listOf(),
+    var applyPresets: List<String> = listOf(),
+)
+class Template(val isWhitelist: Boolean, val appList: Set<String>)
+class JsonConfig(
+    var uidFilterEnabled: Boolean = true,
+    var uidFilterRevision: Int = 3,
+    var scope: Map<String, AppConfig> = mapOf("caller" to AppConfig()),
+    var templates: Map<String, Template> = mapOf(),
+    var ignoredPackagesForPresets: Set<String> = setOf(),
+) {
+    fun copy(uidFilterEnabled: Boolean = this.uidFilterEnabled) =
+        JsonConfig(uidFilterEnabled, uidFilterRevision, scope, templates, ignoredPackagesForPresets)
+}
 object Utils {
     fun android.content.pm.ApplicationInfo.isSystemApp() = flags and 129 != 0
     fun <T> binderLocalScope(block: () -> T): T = block()
@@ -59,17 +85,14 @@ object Utils {
 ''',
     'Service.kt': '''package org.frknkrc44.hma_oss.zygote.service
 import android.content.pm.ApplicationInfo
-class Config(var uidFilterEnabled: Boolean = true, var uidFilterRevision: Int = 3) {
-    class Entry(val uidFilterForApp: Boolean = true)
-    val scope = mapOf("caller" to Entry())
-}
+import icu.nullptr.hidemyapplist.common.JsonConfig
 class Pms {
     var calls = 0
     val apps = listOf(ApplicationInfo(10050, "caller"), ApplicationInfo(10051, "hidden"))
 }
 class HMAService {
     fun getManagerWorkMode() = 1
-    @JvmField var config = Config()
+    @JvmField var config = JsonConfig()
     fun getConfig() = config
     val pms = Pms()
     var providerReady = false
@@ -88,9 +111,11 @@ object ServiceUtils { fun <T> binderLocalScope(block: () -> T): T = block() }
 object Logcat {
     var failures = 0
     fun logE(tag: String, cause: Throwable, message: () -> String) { failures++ }
+    fun logI(tag: String, message: () -> String) {}
 }
 ''',
     'Main.kt': '''import org.frknkrc44.hma_oss.zygote.service.*
+import icu.nullptr.hidemyapplist.common.JsonConfig
 import org.frknkrc44.hma_oss.zygote.util.Logcat
 import android.os.SystemProperties
 import java.io.File
@@ -141,7 +166,7 @@ fun main(args: Array<String>) {
         check(File(dir, "active").readText() == "OFF\\n")
     }
     scenario("disable-during-boot-cancels-recovery") { s, c, p, dir ->
-        p.schedule(); c.step(); s.config = Config(false)
+        p.schedule(); c.step(); s.config = JsonConfig(false)
         p.disableImmediately(); p.schedule(); c.drain()
         SystemProperties.boot = true; c.drain()
         check(p.status == "OFF" && s.pms.calls == 0)
@@ -164,11 +189,31 @@ fun main(args: Array<String>) {
     }
     scenario("config-change-during-publication") { s, c, p, dir ->
         SystemProperties.boot = true; s.providerReady = true
-        s.onQuery = { s.onQuery = null; s.config = Config(false); p.schedule() }
+        s.onQuery = { s.onQuery = null; s.config = JsonConfig(false); p.schedule() }
         p.schedule(); c.drain()
         check(p.status == "OFF" && File(dir, "active").readText() == "OFF\\n")
     }
-    println("PASS 6 publisher boot/state recovery scenarios; Android services are stubbed, clock is manual.")
+    scenario("disable-keeps-restart-targets") { s, c, p, dir ->
+        SystemProperties.boot = true; s.providerReady = true
+        p.schedule(); c.drain()
+        check(p.status == "READY 1")
+        check(dir.listFiles()!!.count { it.name.startsWith("g") } == 1)
+        s.config = JsonConfig(false)
+        p.schedule(); c.drain()
+        check(p.status == "OFF")
+        check(p.restartTargets() == 1)
+        check(dir.listFiles()!!.count { it.name.startsWith("g") } == 0)
+    }
+    scenario("unchanged-config-skips-republish") { s, c, p, dir ->
+        SystemProperties.boot = true; s.providerReady = true
+        p.schedule(); c.drain()
+        val callsAfterFirst = s.pms.calls
+        check(p.status == "READY 1")
+        p.schedule(); c.drain()
+        check(s.pms.calls == callsAfterFirst)
+        check(p.status == "READY 1")
+    }
+    println("PASS 8 publisher boot/state recovery scenarios; Android services are stubbed, clock is manual.")
 }
 ''',
 }

@@ -23,4 +23,31 @@ case "$MODE" in
     *) STATUS="[❔ 等待服务]" ;;
 esac
 
-sed -i "s/^description=.*/description=$STATUS $ORIG_DESC_FIX/" "$MODDIR/module.prop"
+# Show the UID filter state next to the service state when available.
+UID_STATE=""
+for uid_active in /data/misc/hide_my_applist_*/uid_scope/active; do
+    [ -f "$uid_active" ] || continue
+    first=$(head -n 1 "$uid_active" 2>/dev/null | tr -d '\r\n')
+    if [ "$first" = "OFF" ]; then
+        UID_STATE="[UID 过滤关闭]"
+        break
+    fi
+    gen=$(printf '%s\n' "$first" | awk '{print $2}')
+    summary="${uid_active%/active}/$gen/summary"
+    count=""
+    if [ -f "$summary" ]; then
+        count=$(sed -n 's/^packages=//p' "$summary" 2>/dev/null | tr -dc '0-9')
+    fi
+    if [ -n "$count" ]; then
+        UID_STATE="[UID 过滤生效:${count}个应用]"
+    else
+        UID_STATE="[UID 过滤准备中]"
+    fi
+    break
+done
+
+if [ -n "$UID_STATE" ]; then
+    sed -i "s/^description=.*/description=$STATUS $UID_STATE $ORIG_DESC_FIX/" "$MODDIR/module.prop"
+else
+    sed -i "s/^description=.*/description=$STATUS $ORIG_DESC_FIX/" "$MODDIR/module.prop"
+fi

@@ -70,10 +70,10 @@ chmod() { printf 'chmod\t%s\t%s\n' "$1" "$2" >> "$HMA_TEST_CALLS"; }
                 assert mode == ('700' if Path(path).is_dir() else '600')
             assert len(list((config / 'uid_scope').rglob('*'))) == history_files + (history_files + 127) // 128
     if fail:
-        assert 'Failed to restore HMA owner' in result.stderr
-        assert 'permissions ready' not in result.stdout
+        assert '恢复 HMA 目录所有者失败' in result.stderr
+        assert 'HMA 配置权限已就绪' not in result.stdout
     else:
-        assert 'HMA configuration permissions ready' in result.stdout
+        assert 'HMA 配置权限已就绪' in result.stdout
     print(f'PASS {name}: {history_files} UID files, {len(rows)} permission calls, {elapsed:.3f}s host shell')
     return len(rows)
 

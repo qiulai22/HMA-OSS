@@ -8,11 +8,14 @@ import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.binderLocalScope
 import icu.nullptr.hidemyapplist.common.Constants
 import icu.nullptr.hidemyapplist.common.Utils.getInstalledApplicationsCompat
 import icu.nullptr.hidemyapplist.common.Utils.isSystemApp
+import icu.nullptr.hidemyapplist.common.JsonConfig
 import org.frknkrc44.hma_oss.common.BuildConfig
 import org.frknkrc44.hma_oss.zygote.util.Logcat.logE
+import org.frknkrc44.hma_oss.zygote.util.Logcat.logI
 import org.frknkrc44.hma_oss.zygote.util.UserManagerUtils
 import org.frknkrc44.hma_oss.zygote.util.ActivityManagerUtils
 import java.io.File
+import java.security.MessageDigest
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.ScheduledFuture
@@ -39,7 +42,15 @@ class UidPolicyPublisher(
     @Volatile private var diagnosticsByPackage: Map<String, String> = emptyMap()
     val eligiblePackageSet: Set<String> get() = eligiblePackages
     fun getEligiblePackages(): Array<String> = eligiblePackages.toTypedArray()
+    /**
+     * Packages (and their users) covered by the last published rules. It is intentionally kept
+     * after disabling or a failed publication so running filtered processes can still be
+     * restarted by [restartTargets].
+     */
     @Volatile private var affected: Set<Pair<String, Int>> = emptySet()
+    @Volatile private var activeGeneration: String? = null
+    @Volatile private var publishedSignature: String? = null
+    private var forceNext = false
     private val excluded = setOf(BuildConfig.APP_PACKAGE_NAME, "com.sukisu.ultra",
         "me.weishu.kernelsu", "me.bmax.apatch", "com.topjohnwu.magisk")
 
@@ -52,7 +63,8 @@ class UidPolicyPublisher(
         }
     }
 
-    fun schedule() = synchronized(schedulingLock) {
+    fun schedule(force: Boolean = false) = synchronized(schedulingLock) {
+        if (force) forceNext = true
         val version = ++requestVersion
         scheduled?.cancel(false)
         status = "PENDING"
@@ -79,8 +91,20 @@ class UidPolicyPublisher(
             return
         }
         val config = service.getConfig()
-        if (config.uidFilterEnabled && config.uidFilterRevision == 3 &&
-            !SystemProperties.getBoolean("sys.boot_completed", false)) {
+        val enabled = config.uidFilterEnabled && config.uidFilterRevision == 3
+        val signature = if (enabled) inputSignature(config) else null
+        val forced = synchronized(schedulingLock) {
+            val value = forceNext
+            forceNext = false
+            value
+        }
+        if (!forced && signature != null && signature == publishedSignature && status.startsWith("READY ")) {
+            // UID-related configuration did not change; keep the already published rules.
+            logI(TAG) { "UID rules unchanged, skip republishing" }
+            markVersionFinished(version)
+            return
+        }
+        if (enabled && !SystemProperties.getBoolean("sys.boot_completed", false)) {
             // Settings/WebView providers are not available during early system_server startup.
             // Wait on our own worker; never delay a system boot thread or publish a partial list.
             defer(version, failures, 1000, "WAITING_BOOT")
@@ -100,8 +124,12 @@ class UidPolicyPublisher(
         atomicWrite(File(root, "active"), "OFF\n")
         eligiblePackages = emptySet()
         diagnosticsByPackage = emptyMap()
-        affected = emptySet()
+        // Keep 'affected' so processes started with the previous rules can still be restarted.
         status = "OFF"
+        publishedSignature = null
+        activeGeneration = null
+        synchronized(schedulingLock) { forceNext = false }
+        pruneGenerations(emptySet())
         if (version != null) markVersionFinished(version)
     }
 
@@ -112,6 +140,7 @@ class UidPolicyPublisher(
             if (name in excluded) continue
             runCatching { binderLocalScope { ActivityManagerUtils.forceStopPackage(name, user) }; count++ }
         }
+        logI(TAG) { "Restarted $count UID filter target(s) out of ${targets.size}" }
         return count
     }
 
@@ -177,6 +206,7 @@ class UidPolicyPublisher(
     }
 
     private fun publish(version: Long = 0L): Boolean {
+        val startedAt = System.nanoTime()
         try {
             root.mkdirs()
             Os.chmod(root.path, 0x1ed) // 0755, owned by system; no app write access.
@@ -279,18 +309,75 @@ class UidPolicyPublisher(
                 diagnosticsByPackage = diagnostics.toMap()
                 affected = newAffected.toSet()
                 status = "READY $pkgCount"
+                publishedSignature = inputSignature(snapshot)
+                val previousGeneration = activeGeneration
+                activeGeneration = generation
+                pruneGenerations(setOfNotNull(generation, previousGeneration))
             }
+            val elapsedMs = (System.nanoTime() - startedAt) / 1_000_000
+            logI(TAG) { "Published UID rules: $pkgCount package(s), $callers caller(s), ${elapsedMs}ms" }
             return true
         } catch (cause: Throwable) {
             // Disable future installations on failure; an old allow/deny list is not substituted.
             runCatching { atomicWrite(File(root, "active"), "OFF\n") }
             eligiblePackages = emptySet()
             diagnosticsByPackage = emptyMap()
-            affected = emptySet()
+            // Keep 'affected' so processes started with the old rules can still be restarted.
+            publishedSignature = null
+            activeGeneration = null
             status = "ERROR ${cause.javaClass.simpleName}: ${cause.message.orEmpty().lineSequence().firstOrNull().orEmpty().take(160)}"
-            logE("UidPolicy", cause) { "UID policy publication failed; new processes stay unchanged" }
+            logE(TAG, cause) { "UID policy publication failed; new processes stay unchanged" }
             return false
         }
+    }
+
+    /** Digest of the configuration fields that can change published UID rules. */
+    private fun inputSignature(config: JsonConfig): String {
+        val builder = StringBuilder()
+        builder.append(config.uidFilterEnabled).append('|')
+            .append(config.uidFilterRevision).append('|')
+        config.scope.entries.sortedBy { it.key }.forEach { (pkg, app) ->
+            builder.append(pkg).append('=')
+                .append(app.uidFilterForApp).append(',')
+                .append(app.useWhitelist).append(',')
+                .append(app.excludeSystemApps).append(',')
+                .append(app.extraAppList.joinToString(",")).append(',')
+                .append(app.extraOppositeAppList.joinToString(",")).append(',')
+                .append(app.applyTemplates.joinToString(",")).append(',')
+                .append(app.applyPresets.joinToString(",")).append(';')
+        }
+        builder.append('|')
+        config.templates.entries.sortedBy { it.key }.forEach { (name, template) ->
+            builder.append(name).append('=').append(template.isWhitelist)
+                .append(':').append(template.appList.joinToString(",")).append(';')
+        }
+        builder.append('|')
+        config.ignoredPackagesForPresets.sorted().forEach { builder.append(it).append(',') }
+        return sha256(builder.toString())
+    }
+
+    private fun sha256(text: String): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(text.toByteArray(Charsets.UTF_8))
+        val out = StringBuilder(digest.size * 2)
+        for (byte in digest) {
+            val value = byte.toInt() and 0xff
+            out.append("0123456789abcdef"[value shr 4])
+            out.append("0123456789abcdef"[value and 0x0f])
+        }
+        return out.toString()
+    }
+
+    /** Remove obsolete generation directories, keeping the active one and the previous one. */
+    private fun pruneGenerations(keep: Set<String>) {
+        val children = root.listFiles() ?: return
+        var removed = 0
+        for (child in children) {
+            if (!child.isDirectory) continue
+            val name = child.name
+            if (name in keep || !generationPattern.matches(name)) continue
+            if (runCatching { child.deleteRecursively() }.getOrDefault(false)) removed++
+        }
+        if (removed > 0) logI(TAG) { "Pruned $removed obsolete UID rule generation(s)" }
     }
 
     private fun atomicWrite(file: File, text: String) {
@@ -298,5 +385,10 @@ class UidPolicyPublisher(
         next.writeText(text, Charsets.UTF_8)
         Os.chmod(next.path, 0x1a4) // 0644
         Os.rename(next.path, file.path)
+    }
+
+    companion object {
+        private const val TAG = "UidPolicy"
+        private val generationPattern = Regex("g\\d+_\\d+")
     }
 }
