@@ -82,9 +82,18 @@ extra["targetSdkVer"] = targetSdkVer
 val minorSdkVer = 2
 extra["minorSdkVer"] = minorSdkVer
 
-val appVerCode = 7304679
+val versionProperties = Properties()
+file("version.properties").takeIf { it.exists() }?.inputStream()?.use { versionProperties.load(it) }
+val baseAppVerName = versionProperties.getProperty("versionName", "7.3.1")
+val baseAppVerCode = versionProperties.getProperty("versionCode", "7304700").toIntOrNull() ?: 7304700
+val buildSuffix = System.getenv("HMA_BUILD_SUFFIX")?.trim().orEmpty()
+val appVerCode = System.getenv("HMA_VERSION_CODE")?.trim()?.toIntOrNull() ?: baseAppVerCode
 extra["appVerCode"] = appVerCode
-val appVerName = "HMA-OSS-master-179-UID-7.3"
+val appVerName = if (buildSuffix.matches(Regex("[A-Za-z0-9._-]+"))) {
+    "$baseAppVerName-$buildSuffix"
+} else {
+    baseAppVerName
+}
 extra["appVerName"] = appVerName
 
 /*

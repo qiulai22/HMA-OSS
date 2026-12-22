@@ -1,10 +1,10 @@
 id=hma_oss_zygisk
-name=HMA-OSS-master-179-UID-7.3
-version=HMA-OSS-master-179-UID-7.3
-versionCode=7304679
+name=HMA-OSS UID
+version=@MODULE_VERSION@
+versionCode=@VERSION_CODE@
 minSdkVersion=29
 author=frknkrc44 & Moderate-Qi
-updateJson=https://moderate-qi.github.io/updates/hma-oss-uid/update.json
-description=HMA-OSS 的 Zygisk 系统服务，提供应用隐藏与 ARM64 UID 过滤
+updateJson=https://raw.githubusercontent.com/qiulai22/HMA-OSS/master/update.json
+description=HMA-OSS UID @MODULE_VERSION@ · 应用隐藏与 ARM64 UID 过滤
 entrypoint=org.frknkrc44.hma_oss.zygote.ZygoteEntry
 attachNativeLibs=false

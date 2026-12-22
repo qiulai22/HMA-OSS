@@ -1,4 +1,4 @@
-name: Build UID module
+name: Build and Release UID module
 
 on:
   push:
@@ -15,6 +15,7 @@ on:
       - 'settings.gradle.kts'
       - 'gradle/**'
       - 'gradle.properties'
+      - 'version.properties'
       - 'build_uid_native.py'
       - 'package_uid_payload.py'
   workflow_dispatch:
@@ -23,7 +24,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
 
     steps:
       - name: Checkout
@@ -31,6 +32,40 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 0
+
+      - name: Set build version
+        run: |
+          set -euo pipefail
+          BASE_VERSION="$(sed -n 's/^versionName=//p' version.properties | head -n 1)"
+          BASE_CODE="$(sed -n 's/^versionCode=//p' version.properties | head -n 1)"
+          [ -n "$BASE_VERSION" ] && [ -n "$BASE_CODE" ]
+          SHORT_SHA="$(git rev-parse --short=8 HEAD)"
+          ATTEMPT="${GITHUB_RUN_ATTEMPT:-1}"
+          BUILD_SUFFIX="${SHORT_SHA}.r${GITHUB_RUN_NUMBER}"
+          if [ "$ATTEMPT" != "1" ]; then
+            BUILD_SUFFIX="${BUILD_SUFFIX}.a${ATTEMPT}"
+          fi
+          APP_VERSION="${BASE_VERSION}-${BUILD_SUFFIX}"
+          MODULE_VERSION="v${APP_VERSION}"
+          VERSION_CODE="$((BASE_CODE + GITHUB_RUN_NUMBER * 100 + ATTEMPT))"
+          ZIP_NAME="HMA-OSS-UID-${MODULE_VERSION}.zip"
+          {
+            echo "BASE_VERSION=$BASE_VERSION"
+            echo "SHORT_SHA=$SHORT_SHA"
+            echo "BUILD_SUFFIX=$BUILD_SUFFIX"
+            echo "APP_VERSION=$APP_VERSION"
+            echo "MODULE_VERSION=$MODULE_VERSION"
+            echo "HMA_BUILD_SUFFIX=$BUILD_SUFFIX"
+            echo "VERSION_CODE=$VERSION_CODE"
+            echo "HMA_VERSION_CODE=$VERSION_CODE"
+            echo "ZIP_NAME=$ZIP_NAME"
+            echo "RELEASE_TAG=$MODULE_VERSION"
+            echo "RELEASE_TITLE=HMA-OSS UID ${MODULE_VERSION}"
+          } >> "$GITHUB_ENV"
+          echo "APP_VERSION=$APP_VERSION"
+          echo "MODULE_VERSION=$MODULE_VERSION"
+          echo "VERSION_CODE=$VERSION_CODE"
+          echo "ZIP_NAME=$ZIP_NAME"
 
       - name: Gradle wrapper validation
         uses: gradle/actions/wrapper-validation@v6
@@ -133,17 +168,65 @@ jobs:
             --native "$NATIVE" \
             --helper "$HELPER" \
             --certificate release-input/manager-cert.der \
-            --output "publication-output/HMA-OSS-UID-${{ github.run_number }}.zip"
-          unzip -l publication-output/*.zip
+            --output "publication-output/${ZIP_NAME}"
+          unzip -l "publication-output/${ZIP_NAME}"
           ls -la publication-output
 
-      - name: Upload module
+      - name: Generate Chinese release notes
+        run: |
+          set -euo pipefail
+          {
+            cat publication/RELEASE_NOTES_ZH.md
+            printf '\n---\n\n'
+            printf '**构建信息**\n\n'
+            printf -- '- 版本：`%s`\n' "$MODULE_VERSION"
+            printf -- '- 版本号：`%s`\n' "$VERSION_CODE"
+            printf -- '- 提交：`%s`\n' "$SHORT_SHA"
+            printf -- '- Actions 运行：`#%s`（第 %s 次尝试）\n' "$GITHUB_RUN_NUMBER" "${GITHUB_RUN_ATTEMPT:-1}"
+            printf -- '- 模块文件：`%s`\n' "$ZIP_NAME"
+          } > publication-output/release-notes.md
+          cat publication-output/release-notes.md
+
+      - name: Upload module artifact
         uses: actions/upload-artifact@v7
         with:
-          name: HMA-OSS-UID-module-${{ github.run_number }}
-          path: publication-output/*.zip
+          name: HMA-OSS-UID-${{ env.MODULE_VERSION }}
+          path: publication-output/${{ env.ZIP_NAME }}
           archive: false
           if-no-files-found: error
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: ${{ env.RELEASE_TITLE }}
+          body_path: publication-output/release-notes.md
+          files: publication-output/${{ env.ZIP_NAME }}
+          fail_on_unmatched_files: true
+          prerelease: false
+
+      - name: Update Magisk update metadata
+        run: |
+          set -euo pipefail
+          cat > update.json <<EOF
+          {
+            "version": "${MODULE_VERSION}",
+            "versionCode": ${VERSION_CODE},
+            "zipUrl": "https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/${ZIP_NAME}",
+            "changelog": "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/master/publication/RELEASE_NOTES_ZH.md"
+          }
+          EOF
+          cat update.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add update.json
+          if git diff --cached --quiet; then
+            echo "update.json unchanged"
+          else
+            git commit -m "chore: update module metadata for ${MODULE_VERSION} [skip ci]"
+            git push origin HEAD:master
+          fi
 
       - name: Remove temporary signing material
         if: always()
