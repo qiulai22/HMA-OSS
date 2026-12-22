@@ -1,0 +1,151 @@
+name: Build UID module
+
+on:
+  push:
+    branches: [ master ]
+    paths:
+      - '.github/workflows/build-uid-module.yml'
+      - 'app/**'
+      - 'common/**'
+      - 'stub/**'
+      - 'zygote/**'
+      - 'uid-native/**'
+      - 'publication/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle/**'
+      - 'gradle.properties'
+      - 'build_uid_native.py'
+      - 'package_uid_payload.py'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Gradle wrapper validation
+        uses: gradle/actions/wrapper-validation@v6
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Select NDK
+        run: |
+          set -euo pipefail
+          NDK_DIR="$(ls -d "$ANDROID_HOME"/ndk/27.* 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$NDK_DIR" ]; then
+            echo "::error::Android NDK 27 is not installed on the runner"
+            exit 1
+          fi
+          echo "Using NDK: $NDK_DIR"
+          echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$NDK_DIR" >> "$GITHUB_ENV"
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-uid-${{ hashFiles('**/*.gradle*', 'gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: ${{ runner.os }}-gradle-uid-
+
+      - name: Prepare signing key
+        env:
+          KEY_STORE: ${{ secrets.KEY_STORE }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          ALIAS: ${{ secrets.ALIAS }}
+          ALIAS_KEY_PASSWORD: ${{ secrets.ALIAS_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEY_STORE" ] || [ -z "$KEY_STORE_PASSWORD" ] || [ -z "$ALIAS" ] || [ -z "$ALIAS_KEY_PASSWORD" ]; then
+            echo "::error::Missing signing secrets (KEY_STORE / KEY_STORE_PASSWORD / ALIAS / ALIAS_KEY_PASSWORD)"
+            exit 1
+          fi
+          printf '%s' "$KEY_STORE" | base64 -d > "$GITHUB_WORKSPACE/key.jks"
+          chmod 600 "$GITHUB_WORKSPACE/key.jks"
+          actual="$(sha256sum key.jks | awk '{print $1}')"
+          if [ "$actual" != "dbaa491647ce500b87a92eea8371994dad674ed702aad6bb013f794866e35dc3" ]; then
+            echo "::error::KEY_STORE does not match the expected signing keystore"
+            exit 1
+          fi
+          keytool -list -keystore key.jks -storepass "$KEY_STORE_PASSWORD" -alias "$ALIAS" >/dev/null
+          echo "Signing key verified."
+          {
+            echo "officialBuild=true"
+            echo "storePassword=$KEY_STORE_PASSWORD"
+            echo "keyAlias=$ALIAS"
+            echo "keyPassword=$ALIAS_KEY_PASSWORD"
+            echo "fileDir=$GITHUB_WORKSPACE/key.jks"
+            echo "sdk.dir=$ANDROID_HOME"
+          } >> local.properties
+
+      - name: Build ARM64 UID native backend
+        run: python3 build_uid_native.py
+
+      - name: Build zygote backend APK
+        run: ./gradlew :zygote:assembleRelease --no-daemon --stacktrace
+
+      - name: Embed backend payload into manager assets
+        run: python3 package_uid_payload.py
+
+      - name: Build manager APK
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Build manager migration helper
+        run: python3 publication/manager-migration/build_helper.py
+
+      - name: Export manager signing certificate
+        env:
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          ALIAS: ${{ secrets.ALIAS }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-input
+          keytool -exportcert -keystore key.jks -alias "$ALIAS" -storepass "$KEY_STORE_PASSWORD" -file release-input/manager-cert.der
+
+      - name: Package Magisk module
+        run: |
+          set -euo pipefail
+          MANAGER="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -type f | head -n 1)"
+          BACKEND="$(find zygote/build/outputs/apk/release -maxdepth 1 -name '*.apk' -type f | head -n 1)"
+          NATIVE="uid-native/build/arm64-v8a.so"
+          HELPER="publication/manager-migration/dex/classes.dex"
+          test -n "$MANAGER"
+          test -n "$BACKEND"
+          test -f "$NATIVE"
+          test -f "$HELPER"
+          python3 publication/package_module.py \
+            --manager "$MANAGER" \
+            --backend "$BACKEND" \
+            --native "$NATIVE" \
+            --helper "$HELPER" \
+            --certificate release-input/manager-cert.der \
+            --output "publication-output/HMA-OSS-UID-${{ github.run_number }}.zip"
+          unzip -l publication-output/*.zip
+          ls -la publication-output
+
+      - name: Upload module
+        uses: actions/upload-artifact@v7
+        with:
+          name: HMA-OSS-UID-module-${{ github.run_number }}
+          path: publication-output/*.zip
+          archive: false
+          if-no-files-found: error
+
+      - name: Remove temporary signing material
+        if: always()
+        run: |
+          rm -f key.jks local.properties release-input/manager-cert.der
