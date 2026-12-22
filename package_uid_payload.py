@@ -1,0 +1,20 @@
+"""Embed the separately built service dex and matching native loader into the manager."""
+from pathlib import Path
+import zipfile
+
+root = Path(__file__).resolve().parent
+apks = list((root / 'zygote/build/outputs/apk/release').glob('*.apk'))
+if len(apks) != 1:
+    raise SystemExit(f'Expected one backend APK, got {apks}')
+target = root / 'app/src/main/assets/uid-backend.zip'
+target.parent.mkdir(parents=True, exist_ok=True)
+with zipfile.ZipFile(apks[0]) as apk, zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as out:
+    dex = [n for n in apk.namelist() if n.startswith('classes') and n.endswith('.dex')]
+    if dex != ['classes.dex']:
+        raise SystemExit(f'Unexpected backend dex layout: {dex}')
+    out.writestr('payload/classes.dex', apk.read('classes.dex'))
+    out.write(root / 'uid-native/build/arm64-v8a.so', 'payload/zygisk/arm64-v8a.so')
+    out.write(root / 'uid-native/install-backend.sh', 'install-backend.sh')
+    out.write(root / 'uid-native/restore-backend.sh', 'restore-backend.sh')
+    out.write(root / 'publication/module-template/module.prop', 'payload/module.prop')
+print(f'Embedded backend payload: {target.stat().st_size} bytes')

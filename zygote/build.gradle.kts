@@ -115,10 +115,14 @@ androidComponents {
             dependsOn(":app:assemble$variantCapped")
             managerApk.set(managerApkFile)
         }
-        variant.sources.assets?.addGeneratedSourceDirectory(
-            copyManagerApp,
-            CopyManagerAppTask::outputDir,
-        )
+        // The local manager carries the backend payload. Keep the backend
+        // independent of the manager APK to avoid a recursive asset dependency.
+        if (rootProject.findProperty("includeManagerInModule") == "true") {
+            variant.sources.assets?.addGeneratedSourceDirectory(
+                copyManagerApp,
+                CopyManagerAppTask::outputDir,
+            )
+        }
 
         val sign = android.buildTypes[variantLowered].signingConfig
         val generateSignInfo = tasks.register<GenerateSignInfoTask>("generate${variantCapped}SignInfo") {

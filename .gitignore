@@ -88,3 +88,17 @@ xposed/
 
 # ide files
 .vscode/
+
+# Local build and signing inputs
+local.properties
+key.properties
+*.jks
+*.keystore
+__pycache__/
+release-input/
+publication-output/
+publication/manager-migration/classes/
+publication/manager-migration/dex/
+uid-native/build/
+uid-native/tests/trace_reason_probe
+app/src/main/assets/uid-backend.zip

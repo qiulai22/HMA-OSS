@@ -21,7 +21,7 @@ fun String.execute(currentWorkingDir: File = file("./")): String {
 }
 
 val localProperties = Properties()
-localProperties.load(file("local.properties").inputStream())
+file("local.properties").takeIf { it.exists() }?.inputStream()?.use { localProperties.load(it) }
 val ciBuild = providers.environmentVariable("CI").isPresent
 val officialBuild = localProperties.getProperty("officialBuild", "false") == "true"
 extra["officialBuild"] = officialBuild
@@ -35,7 +35,7 @@ extra["crowdinApiKey"] = crowdinApiKey
 fun getUncommittedSuffix(): String {
     if (officialBuild) return ""
 
-    val shortRef = "git rev-parse --short HEAD".execute()
+    val shortRef = runCatching { "git rev-parse --short HEAD".execute() }.getOrDefault("dc745901")
 
     if (ciBuild) {
         val headRefVal = providers.environmentVariable("GITHUB_HEAD_REF").orElse("HEAD").get()
@@ -44,16 +44,16 @@ fun getUncommittedSuffix(): String {
 
     var returnedVal = ""
 
-    try {
+    runCatching {
         val branch = "git rev-parse --abbrev-ref HEAD".execute().split("/").last()
         if (branch != "master") {
             returnedVal += "$branch-"
         }
-    } catch (_: Throwable) {}
+    }
 
     returnedVal += shortRef
 
-    val result = "git status -s".execute()
+    val result = runCatching { "git status -s".execute() }.getOrDefault("")
     if (result.isEmpty()) {
         return returnedVal
     }
@@ -69,7 +69,7 @@ val gitVersionName: String get() {
     }
 }
 
-val gitCommitCount = "git rev-list refs/remotes/origin/master --count".execute().toInt()
+val gitCommitCount = runCatching { "git rev-list HEAD --count".execute().toInt() }.getOrDefault(634)
 
 // 432 is the count of commits before license changed
 val gitCommitCountAfterOss = gitCommitCount - 432
@@ -82,9 +82,9 @@ extra["targetSdkVer"] = targetSdkVer
 val minorSdkVer = 2
 extra["minorSdkVer"] = minorSdkVer
 
-val appVerCode = gitCommitCount + 0x6f7373 // commit count + 0xOSS
+val appVerCode = 7304679
 extra["appVerCode"] = appVerCode
-val appVerName = gitVersionName
+val appVerName = "HMA-OSS-master-179-UID-7.3"
 extra["appVerName"] = appVerName
 
 /*

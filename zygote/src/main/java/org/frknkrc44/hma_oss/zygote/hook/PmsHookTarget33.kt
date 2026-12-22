@@ -1,6 +1,7 @@
 package org.frknkrc44.hma_oss.zygote.hook
 
 import android.annotation.SuppressLint
+import android.content.pm.PackageManager
 import android.os.Binder
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -15,6 +16,7 @@ import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.APPS_FILTER_IMPL_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.COMPUTER_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.COMPUTER_ENGINE_CLASS
+import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.IPACKAGE_MANAGER_BASE_CLASS
 import java.lang.reflect.Method
 
 @SuppressLint("PrivateApi")
@@ -33,6 +35,26 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
     @Suppress("UNCHECKED_CAST")
     override fun load() {
         hooker.apply {
+            if (Build.VERSION.SDK_INT >= 35) {
+                hookBefore(IPACKAGE_MANAGER_BASE_CLASS, "checkUidPermission", 2) { _, frame, result ->
+                    val callerUid = Binder.getCallingUid()
+                    val targetUid = frame.getArgument(2) as? Int
+                    val snapshot = config
+                    if (UidPermissionVisibility.shouldDeny(
+                            callerUid, targetUid, snapshot.uidFilterEnabled, snapshot.uidFilterRevision,
+                            { !pms.getPackagesForUid(targetUid!!).isNullOrEmpty() },
+                            {
+                                getPackagesForUidLocal(callerUid).any { pkg ->
+                                    snapshot.scope[pkg]?.uidFilterForApp == true &&
+                                            service.isUidFilterEligiblePackage(pkg)
+                                }
+                            },
+                        )) {
+                        result.result = PackageManager.PERMISSION_DENIED
+                    }
+                }
+            }
+
             // Samsung related fix
             if (OSUtils.isSamsung()) {
                 hookAfter(
