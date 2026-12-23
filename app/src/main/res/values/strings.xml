@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">HMA-OSS</string>
+    <string name="app_name" translatable="false">HMA-OSS UID</string>
 
     <string name="uid_filter_per_app">UID filtering</string>
     <string name="uid_filter_per_app_single_summary">Takes effect after closing and reopening the target app</string>

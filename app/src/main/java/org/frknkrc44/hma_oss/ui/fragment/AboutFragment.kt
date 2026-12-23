@@ -74,7 +74,7 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
                 linkGithub.background.alpha = 0xAA
             }
 
-            setOnClickUrl(linkGithub, "https://github.com/qiulai22/HMA-OSS")
+            setOnClickUrl(linkGithub, "https://github.com/qiulai22/hma-oss-uid")
 
             appInfoTop.backgroundTintList = tint
             (appName.parent as View).backgroundTintList = tint

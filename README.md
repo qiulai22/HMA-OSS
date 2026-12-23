@@ -1,22 +1,22 @@
 <div align="center">
-  <img src="https://cdn.jsdelivr.net/gh/qiulai22/HMA-OSS@master/HideMyAss-OSS.svg" alt="HMA-OSS UID" width="360">
+  <img src="https://cdn.jsdelivr.net/gh/qiulai22/hma-oss-uid@master/HideMyAss-OSS.svg" alt="HMA-OSS UID" width="360">
 
   <h1>HMA-OSS UID</h1>
 
   <p><strong>HMA-OSS 增强分支 · Zygisk 应用隐藏 · 作用域 UID 过滤（ARM64）</strong></p>
 
   <p>
-    <a href="https://github.com/qiulai22/HMA-OSS/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/qiulai22/HMA-OSS?style=flat-square&label=Release&logo=github"></a>
-    <a href="https://github.com/qiulai22/HMA-OSS/actions"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/qiulai22/HMA-OSS/build-uid-module.yml?branch=master&style=flat-square&label=Build&logo=github"></a>
-    <a href="https://github.com/qiulai22/HMA-OSS/releases/latest"><img alt="Downloads" src="https://img.shields.io/github/downloads/qiulai22/HMA-OSS/total?style=flat-square&label=Downloads&logo=github"></a>
+    <a href="https://github.com/qiulai22/hma-oss-uid/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/qiulai22/hma-oss-uid?style=flat-square&label=Release&logo=github"></a>
+    <a href="https://github.com/qiulai22/hma-oss-uid/actions"><img alt="Build status" src="https://img.shields.io/github/actions/workflow/status/qiulai22/hma-oss-uid/build-uid-module.yml?branch=master&style=flat-square&label=Build&logo=github"></a>
+    <a href="https://github.com/qiulai22/hma-oss-uid/releases/latest"><img alt="Downloads" src="https://img.shields.io/github/downloads/qiulai22/hma-oss-uid/total?style=flat-square&label=Downloads&logo=github"></a>
     <a href="https://github.com/frknkrc44/HMA-OSS"><img alt="Upstream" src="https://img.shields.io/badge/Upstream-frknkrc44%2FHMA--OSS-blue?style=flat-square&logo=github"></a>
     <a href="LICENSE.md"><img alt="License" src="https://img.shields.io/badge/License-GPL--3.0-orange?style=flat-square"></a>
   </p>
 
   <p>
     <a href="README_EN.md">English</a> · <strong>简体中文</strong> ·
-    <a href="https://github.com/qiulai22/HMA-OSS/releases/latest">下载最新模块</a> ·
-    <a href="https://github.com/qiulai22/HMA-OSS/releases">更新日志</a>
+    <a href="https://github.com/qiulai22/hma-oss-uid/releases/latest">下载最新模块</a> ·
+    <a href="https://github.com/qiulai22/hma-oss-uid/releases">更新日志</a>
   </p>
 </div>
 
@@ -38,7 +38,7 @@
 
 ## 📦 安装与使用
 
-1. 从 [最新 Release](https://github.com/qiulai22/HMA-OSS/releases/latest) 下载 `HMA-OSS-UID-v*.zip`。
+1. 从 [最新 Release](https://github.com/qiulai22/hma-oss-uid/releases/latest) 下载 `HMA-OSS-UID-v*.zip`。
 2. 在 Root 管理器（Magisk / KernelSU / APatch）中刷入模块，重启一次。
 3. 打开 `HMA-OSS UID` 管理器，在“设置”中确认 UID 过滤总开关已开启。
 4. 在应用管理页选择需要隐藏的应用并开启“启用隐藏”，按需打开该应用的“UID 过滤”；重启目标应用后生效。
