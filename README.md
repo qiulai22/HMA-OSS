@@ -20,6 +20,9 @@
   </p>
 </div>
 
+> [!IMPORTANT]
+> **本项目永久免费、开源**，不包含任何付费功能或收费入口，请勿从第三方渠道付费购买。
+
 > [!NOTE]
 > **HMA-OSS UID** 是在 [HMA-OSS](https://github.com/frknkrc44/HMA-OSS) 基础上维护的个人增强分支。保留原版 Zygisk 应用隐藏能力，并新增 **作用域 UID 过滤**、全中文安装与状态提示，以及自动构建发布流程。
 >

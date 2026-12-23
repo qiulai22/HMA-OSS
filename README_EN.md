@@ -20,6 +20,9 @@
   </p>
 </div>
 
+> [!IMPORTANT]
+> **This project is permanently free and open source** — there are no paid features or paid entry points. Do not pay third parties for it.
+
 > [!NOTE]
 > **HMA-OSS UID** is a personal enhanced fork of [HMA-OSS](https://github.com/frknkrc44/HMA-OSS). It keeps the original Zygisk app hiding features and adds **scoped UID filtering**, Chinese installer/status output, and automated builds and releases.
 >
