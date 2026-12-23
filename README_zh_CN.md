@@ -58,5 +58,5 @@
 
 ## 更新日志
 - [本分支的 Releases](https://github.com/qiulai22/HMA-OSS/releases)
-- [中文更新说明](publication/RELEASE_NOTES_ZH.md)
+- [各版本中文更新日志](publication/changelogs/)
 - [上游提交记录](https://github.com/frknkrc44/HMA-OSS/commits)

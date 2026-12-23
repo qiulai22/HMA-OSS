@@ -68,5 +68,5 @@ You can contribute translation [here](https://crowdin.com/project/frknkrc44-hma-
 
 ## Update log
 - [Releases of this fork](https://github.com/qiulai22/HMA-OSS/releases)
-- [Chinese release notes](publication/RELEASE_NOTES_ZH.md)
+- [Per-version Chinese changelogs](publication/changelogs/)
 - [Upstream commits](https://github.com/frknkrc44/HMA-OSS/commits)
