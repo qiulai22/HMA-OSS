@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="HideMyAss-OSS.svg" alt="HMA-OSS UID" width="360">
+  <img src="https://cdn.jsdelivr.net/gh/qiulai22/HMA-OSS@master/HideMyAss-OSS.svg" alt="HMA-OSS UID" width="360">
 
   <h1>HMA-OSS UID</h1>
 
