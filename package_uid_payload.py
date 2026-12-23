@@ -17,8 +17,8 @@ if version_file.exists():
             key, value = line.split('=', 1)
             version_props[key.strip()] = value.strip()
 
-base_version = version_props.get('versionName', '7.3.1')
-base_code = int(version_props.get('versionCode', '7304700'))
+base_version = version_props.get('versionName', '1.0')
+base_code = int(version_props.get('versionCode', '1000000'))
 suffix = os.environ.get('HMA_BUILD_SUFFIX', '').strip()
 if not suffix:
     try:

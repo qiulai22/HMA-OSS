@@ -23,6 +23,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip ci]') }}
     permissions:
       contents: write
 
@@ -36,20 +37,26 @@ jobs:
       - name: Set build version
         run: |
           set -euo pipefail
-          BASE_VERSION="$(sed -n 's/^versionName=//p' version.properties | head -n 1)"
+          BUILD_NUMBER="$(sed -n 's/^buildNumber=//p' version.properties | head -n 1)"
           BASE_CODE="$(sed -n 's/^versionCode=//p' version.properties | head -n 1)"
-          [ -n "$BASE_VERSION" ] && [ -n "$BASE_CODE" ]
+          [ -n "$BUILD_NUMBER" ] && [ -n "$BASE_CODE" ]
+          MAJOR=$((1 + BUILD_NUMBER / 10))
+          MINOR=$((BUILD_NUMBER % 10))
+          BASE_VERSION="${MAJOR}.${MINOR}"
           SHORT_SHA="$(git rev-parse --short=8 HEAD)"
           ATTEMPT="${GITHUB_RUN_ATTEMPT:-1}"
-          BUILD_SUFFIX="${SHORT_SHA}.r${GITHUB_RUN_NUMBER}"
-          if [ "$ATTEMPT" != "1" ]; then
-            BUILD_SUFFIX="${BUILD_SUFFIX}.a${ATTEMPT}"
-          fi
+          BUILD_SUFFIX="${SHORT_SHA}"
           APP_VERSION="${BASE_VERSION}-${BUILD_SUFFIX}"
           MODULE_VERSION="v${APP_VERSION}"
-          VERSION_CODE="$((BASE_CODE + GITHUB_RUN_NUMBER * 100 + ATTEMPT))"
+          VERSION_CODE=$((BASE_CODE + ATTEMPT - 1))
           ZIP_NAME="HMA-OSS-UID-${MODULE_VERSION}.zip"
+          NEXT_BUILD_NUMBER=$((BUILD_NUMBER + 1))
+          NEXT_MAJOR=$((1 + NEXT_BUILD_NUMBER / 10))
+          NEXT_MINOR=$((NEXT_BUILD_NUMBER % 10))
+          NEXT_VERSION="${NEXT_MAJOR}.${NEXT_MINOR}"
+          NEXT_VERSION_CODE=$((1000000 + NEXT_BUILD_NUMBER * 10))
           {
+            echo "BUILD_NUMBER=$BUILD_NUMBER"
             echo "BASE_VERSION=$BASE_VERSION"
             echo "SHORT_SHA=$SHORT_SHA"
             echo "BUILD_SUFFIX=$BUILD_SUFFIX"
@@ -61,11 +68,15 @@ jobs:
             echo "ZIP_NAME=$ZIP_NAME"
             echo "RELEASE_TAG=$MODULE_VERSION"
             echo "RELEASE_TITLE=HMA-OSS UID ${MODULE_VERSION}"
+            echo "NEXT_BUILD_NUMBER=$NEXT_BUILD_NUMBER"
+            echo "NEXT_VERSION=$NEXT_VERSION"
+            echo "NEXT_VERSION_CODE=$NEXT_VERSION_CODE"
           } >> "$GITHUB_ENV"
           echo "APP_VERSION=$APP_VERSION"
           echo "MODULE_VERSION=$MODULE_VERSION"
           echo "VERSION_CODE=$VERSION_CODE"
           echo "ZIP_NAME=$ZIP_NAME"
+          echo "NEXT_VERSION=$NEXT_VERSION"
 
       - name: Gradle wrapper validation
         uses: gradle/actions/wrapper-validation@v6
@@ -217,12 +228,18 @@ jobs:
             "changelog": "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/master/publication/RELEASE_NOTES_ZH.md"
           }
           EOF
+          cat > version.properties <<EOF
+          versionName=${NEXT_VERSION}
+          versionCode=${NEXT_VERSION_CODE}
+          buildNumber=${NEXT_BUILD_NUMBER}
+          EOF
           cat update.json
+          cat version.properties
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add update.json
+          git add update.json version.properties
           if git diff --cached --quiet; then
-            echo "update.json unchanged"
+            echo "metadata unchanged"
           else
             git commit -m "chore: update module metadata for ${MODULE_VERSION} [skip ci]"
             git push origin HEAD:master

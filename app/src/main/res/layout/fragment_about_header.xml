@@ -104,14 +104,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/link_github"
-                android:text="GitHub"
-                android:layout_weight="1"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/link_telegram"
-                android:text="Telegram"
+                android:text="@string/about_github"
                 android:layout_weight="1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />

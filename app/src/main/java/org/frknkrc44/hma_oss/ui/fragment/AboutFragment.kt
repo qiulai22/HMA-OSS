@@ -72,11 +72,9 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
 
             if (PrefManager.systemWallpaper) {
                 linkGithub.background.alpha = 0xAA
-                linkTelegram.background.alpha = 0xAA
             }
 
-            setOnClickUrl(linkGithub, "https://github.com/frknkrc44/HMA-OSS")
-            setOnClickUrl(linkTelegram, "https://t.me/aerathfuns")
+            setOnClickUrl(linkGithub, "https://github.com/qiulai22/HMA-OSS")
 
             appInfoTop.backgroundTintList = tint
             (appName.parent as View).backgroundTintList = tint
@@ -108,35 +106,35 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
                 attrDrawable(android.R.attr.selectableItemBackground),
             ))
             clipToOutline = true
-
-            setOnClickListener {
-                if (binding.listHma.isVisible) {
-                    binding.expandDevs.animate().rotation(0.0f).start()
-                } else {
-                    TransitionManager.beginDelayedTransition(binding.listDeveloper, AutoTransition())
-                    binding.expandDevs.animate().rotation(180.0f).start()
-                }
-
-                binding.listHma.isVisible = !binding.listHma.isVisible
-            }
+            binding.expandDevs.isVisible = false
         }
 
-        // HMA-OSS devs
+        // HMA-OSS UID developers
         with(binding.listHmaOss) {
-            addDevItem(this, R.drawable.cont_fk, "frknkrc44", "HMA-OSS Developer", "https://github.com/frknkrc44", "https://github.com/sponsors/frknkrc44")
-            addDevItem(this, R.drawable.cont_oukaromf, "OukaroMF", "HMA-OSS Alt Icon Designer", "https://github.com/OukaroMF")
-            addDevItem(this, R.drawable.cont_chunqiu, "longze", "HMA-OSS Contributor")
-            addDevItem(this, R.drawable.cont_zaptyp, "Silvarkyy", "HMA-OSS Contributor", "https://github.com/Zaptyp")
+            addDevItem(
+                this,
+                R.drawable.cont_fk,
+                "frknkrc44",
+                getString(R.string.about_dev_frknkrc44),
+                "https://github.com/frknkrc44",
+                "https://github.com/sponsors/frknkrc44",
+            )
+            addDevItem(
+                this,
+                R.drawable.cont_moderate_qi,
+                "Moderate-Qi",
+                getString(R.string.about_dev_moderate_qi),
+                "https://github.com/Moderate-Qi",
+            )
+            addDevItem(
+                this,
+                R.drawable.cont_qiulai22,
+                "qiulai22",
+                getString(R.string.about_dev_qiulai22),
+                "https://github.com/qiulai22",
+            )
         }
-
-        // Original HMA devs
-        with(binding.listHma) {
-            addDevItem(this, R.drawable.cont_nullptr, "nullptr", "HMA Developer", "https://github.com/Dr-TSNG")
-            addDevItem(this, R.drawable.cont_k, "Ketal", "HMA Collaborator", "https://github.com/keta1")
-            addDevItem(this, R.drawable.cont_aviraxp, "aviraxp", "HMA Collaborator", "https://github.com/aviraxp")
-            addDevItem(this, R.drawable.cont_icon_designer, "辉少菌", "HMA Icon Designer", "http://www.coolapk.com/u/1560270")
-            addDevItem(this, R.drawable.cont_cpp_master,  "LoveSy", "HMA Idea Provider", "https://github.com/yujincheng08")
-        }
+        binding.listHma.isVisible = false
 
         with(binding.listTranslator) {
             backgroundTintList = tint

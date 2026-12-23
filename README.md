@@ -42,7 +42,7 @@
 - **App list status**: the app management page labels entries as `已隐藏 · UID 过滤生效` / `已隐藏 · UID 过滤未启用`, and groups apps by status.
 - **Reliable publication**: rules are published by the system service after boot completes; configuration changes only trigger a republish when UID-related fields change, and obsolete rule generations are pruned automatically.
 - **Chinese localization**: module installer, signature migration, backup verification and module status descriptions are all in Chinese.
-- **Automated releases**: every relevant push to `master` builds the ARM64 native backend, the system service, the manager APK and the migration helper, then packages a signed Magisk module. Versions follow `v7.3.1-<short-sha>.r<run>` (for example `v7.3.1-d120cf15.r4`) and are published as GitHub Releases with Chinese release notes; `update.json` is updated for the in-module updater.
+- **Automated releases**: every relevant push to `master` builds the ARM64 native backend, the system service, the manager APK and the migration helper, then packages a signed Magisk module. Versions start at `1.0`, increase by `0.1` per build (`1.0` → `1.1` → … → `1.9` → `2.0`) and keep the short commit hash (for example `v1.0-dc0a642b`). They are published as GitHub Releases with Chinese release notes; `update.json` is updated for the in-module updater.
 
 ## Usage notes
 

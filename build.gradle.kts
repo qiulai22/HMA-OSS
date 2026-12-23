@@ -84,8 +84,8 @@ extra["minorSdkVer"] = minorSdkVer
 
 val versionProperties = Properties()
 file("version.properties").takeIf { it.exists() }?.inputStream()?.use { versionProperties.load(it) }
-val baseAppVerName = versionProperties.getProperty("versionName", "7.3.1")
-val baseAppVerCode = versionProperties.getProperty("versionCode", "7304700").toIntOrNull() ?: 7304700
+val baseAppVerName = versionProperties.getProperty("versionName", "1.0")
+val baseAppVerCode = versionProperties.getProperty("versionCode", "1000000").toIntOrNull() ?: 1000000
 val buildSuffix = System.getenv("HMA_BUILD_SUFFIX")?.trim().orEmpty()
 val appVerCode = System.getenv("HMA_VERSION_CODE")?.trim()?.toIntOrNull() ?: baseAppVerCode
 extra["appVerCode"] = appVerCode
