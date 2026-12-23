@@ -34,7 +34,7 @@
     <!-- Home -->
     <string name="home_xposed_activated">Модуль активовано [%s]</string>
     <string name="home_xposed_not_activated">Модуль не активовано</string>
-    <string name="home_xposed_service_on">Системна служба працює [%d]</string>
+    <string name="home_xposed_service_on">Системна служба працює [%s]</string>
     <string name="home_xposed_service_off">Системна служба не працює</string>
     <string name="home_xposed_filter_count">HMA-OSS відфільтрував %d запитів</string>
     <string name="home_manage">Керувати</string>

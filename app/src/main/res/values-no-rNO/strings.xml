@@ -34,7 +34,7 @@
     <!-- Home -->
     <string name="home_xposed_activated">Modul aktivert [%s]</string>
     <string name="home_xposed_not_activated">Modul ikke aktivert</string>
-    <string name="home_xposed_service_on">System service funker [%d]</string>
+    <string name="home_xposed_service_on">System service funker [%s]</string>
     <string name="home_xposed_service_off">System service funker ikke</string>
     <string name="home_xposed_filter_count">Hma har filtrert %d forespørsler</string>
     <string name="home_manage">Manage</string>

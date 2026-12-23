@@ -34,7 +34,7 @@
     <!-- Home -->
     <string name="home_xposed_activated">Ενεργοποιημένη ενότητα [%s]</string>
     <string name="home_xposed_not_activated">Μη Ενεργοποιημένη Ενότητα</string>
-    <string name="home_xposed_service_on">Η υπηρεσία συστήματος εκτελείται [%d]</string>
+    <string name="home_xposed_service_on">Η υπηρεσία συστήματος εκτελείται [%s]</string>
     <string name="home_xposed_service_off">Η υπηρεσία συστήματος δεν εκτελείται</string>
     <string name="home_xposed_filter_count">Το HMA-OSS έχει φιλτράρει συνολικά %d αιτήματα</string>
     <string name="home_manage">Διαχείριση</string>

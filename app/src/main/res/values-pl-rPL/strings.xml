@@ -34,7 +34,7 @@
     <!-- Home -->
     <string name="home_xposed_activated">Moduł aktywowany [%s]</string>
     <string name="home_xposed_not_activated">Moduł nie aktywowany</string>
-    <string name="home_xposed_service_on">Uruchomiono usługę systemową [%d]</string>
+    <string name="home_xposed_service_on">Uruchomiono usługę systemową [%s]</string>
     <string name="home_xposed_service_off">Usługa systemowa nie jest uruchomiona</string>
     <string name="home_xposed_filter_count">HMA-OSS przefiltrowało %d zapytań</string>
     <string name="home_manage">Zarządzaj</string>

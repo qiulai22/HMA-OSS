@@ -34,7 +34,7 @@
     <!-- Home -->
     <string name="home_xposed_activated">ماژول فعال شده [%s]</string>
     <string name="home_xposed_not_activated">ماژول فعال نشده</string>
-    <string name="home_xposed_service_on">سرویس سیستم درحال اجرا [%d]</string>
+    <string name="home_xposed_service_on">سرویس سیستم درحال اجرا [%s]</string>
     <string name="home_xposed_service_off">سرویس سیستم درحال اجرا نیست</string>
     <string name="home_xposed_filter_count">HMA-OSS در مجموع %d درخواست را فیلتر کرده است</string>
     <string name="home_manage">مدیریت</string>

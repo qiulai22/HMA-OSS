@@ -34,7 +34,7 @@
     <!-- Home -->
     <string name="home_xposed_activated">モジュールは有効です [%s]</string>
     <string name="home_xposed_not_activated">モジュールは無効です</string>
-    <string name="home_xposed_service_on">システムサービスが実行中 [%d]</string>
+    <string name="home_xposed_service_on">システムサービスが実行中 [%s]</string>
     <string name="home_xposed_service_off">システムサービスは実行されていません</string>
     <string name="home_xposed_filter_count">HMA-OSS は合計 %d 件のリクエストをフィルタリングしました</string>
     <string name="home_manage">管理</string>

@@ -34,7 +34,7 @@
     <!-- Home -->
     <string name="home_xposed_activated">Modul aktivní [%s]</string>
     <string name="home_xposed_not_activated">Modul není aktivován</string>
-    <string name="home_xposed_service_on">Systémová služba běží [%d]</string>
+    <string name="home_xposed_service_on">Systémová služba běží [%s]</string>
     <string name="home_xposed_service_off">Systémová služba neběží</string>
     <string name="home_xposed_filter_count">HMA-OSS odfiltroval celkem %d požadavků</string>
     <string name="home_manage">Spravovat</string>

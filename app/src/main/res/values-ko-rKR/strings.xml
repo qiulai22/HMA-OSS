@@ -34,7 +34,7 @@
     <!-- Home -->
     <string name="home_xposed_activated">모듈 활성화됨 [%s]</string>
     <string name="home_xposed_not_activated">모듈 활성화되지 않음</string>
-    <string name="home_xposed_service_on">시스템 서비스 실행 중 [%d]</string>
+    <string name="home_xposed_service_on">시스템 서비스 실행 중 [%s]</string>
     <string name="home_xposed_service_off">시스템 서비스 실행 중지</string>
     <string name="home_xposed_filter_count">HMA-OSS가 총 %d개의 요청을 필터링했습니다.</string>
     <string name="home_manage">관리</string>

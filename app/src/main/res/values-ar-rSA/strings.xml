@@ -34,7 +34,7 @@
     <!-- Home -->
     <string name="home_xposed_activated">الإضافة مفعلة [%s]</string>
     <string name="home_xposed_not_activated">الإضافة غير مفعلة</string>
-    <string name="home_xposed_service_on">خدمة النظام تعمل [%d]</string>
+    <string name="home_xposed_service_on">خدمة النظام تعمل [%s]</string>
     <string name="home_xposed_service_off">خدمة النظام متوقفة</string>
     <string name="home_xposed_filter_count">HMA-OSS قام بتصفية إجمالي %d من الطلبات</string>
     <string name="home_manage">الإدارة</string>

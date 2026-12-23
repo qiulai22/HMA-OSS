@@ -34,7 +34,7 @@
     <!-- Home -->
     <string name="home_xposed_activated">Mô-đun đã Kích hoạt [%s]</string>
     <string name="home_xposed_not_activated">Mô-đun chưa Kích hoạt</string>
-    <string name="home_xposed_service_on">Dịch vụ hệ thống đang chạy [%d]</string>
+    <string name="home_xposed_service_on">Dịch vụ hệ thống đang chạy [%s]</string>
     <string name="home_xposed_service_off">Dịch vụ hệ thống đang không chạy</string>
     <string name="home_xposed_filter_count">HMA-OSS đã lọc tổng cộng %d yêu cầu</string>
     <string name="home_manage">Quản lý</string>

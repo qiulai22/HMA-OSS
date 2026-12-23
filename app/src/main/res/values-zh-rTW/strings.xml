@@ -34,7 +34,7 @@
     <!-- Home -->
     <string name="home_xposed_activated">模組已啟用 [%s]</string>
     <string name="home_xposed_not_activated">模組未啟用</string>
-    <string name="home_xposed_service_on">系統服務正在執行 [%d]</string>
+    <string name="home_xposed_service_on">系統服務正在執行 [%s]</string>
     <string name="home_xposed_service_off">系統服務未執行</string>
     <string name="home_xposed_filter_count">隱藏應用列表已經執行了 %d 次的攔截</string>
     <string name="home_manage">管理</string>

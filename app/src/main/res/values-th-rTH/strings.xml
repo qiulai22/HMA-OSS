@@ -34,7 +34,7 @@
     <!-- Home -->
     <string name="home_xposed_activated">โมดูลถูกเปิดใช้งานแล้ว [%s]</string>
     <string name="home_xposed_not_activated">โมดูลยังไม่ได้เปิดใช้งาน</string>
-    <string name="home_xposed_service_on">บริการระบบกำลังทำงาน [%d]</string>
+    <string name="home_xposed_service_on">บริการระบบกำลังทำงาน [%s]</string>
     <string name="home_xposed_service_off">บริการระบบไม่ทำงาน</string>
     <string name="home_xposed_filter_count">HMA-OSS ได้กรองคำขอทั้งหมด %d รายการ</string>
     <string name="home_manage">จัดการ</string>

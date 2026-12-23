@@ -34,7 +34,7 @@
     <!-- Home -->
     <string name="home_xposed_activated">Modul Aktif [%s]</string>
     <string name="home_xposed_not_activated">Modul Tidak Aktif</string>
-    <string name="home_xposed_service_on">Layanan sistem berjalan [%d]</string>
+    <string name="home_xposed_service_on">Layanan sistem berjalan [%s]</string>
     <string name="home_xposed_service_off">Layanan sistem tidak berjalan</string>
     <string name="home_xposed_filter_count">HMA-OSS telah memfilter total %d permintaan</string>
     <string name="home_manage">Kelola</string>
