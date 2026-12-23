@@ -3,7 +3,7 @@
 
   <h1>HMA-OSS UID</h1>
 
-  <p><strong>Enhanced HMA-OSS fork · Zygisk app hiding · Scoped UID filtering (ARM64)</strong></p>
+  <p><strong>HMA-OSS 增强分支 · Zygisk 应用隐藏 · 作用域 UID 过滤（ARM64）</strong></p>
 
   <p>
     <a href="https://github.com/qiulai22/HMA-OSS/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/qiulai22/HMA-OSS?style=flat-square&label=Release&logo=github"></a>
@@ -14,69 +14,69 @@
   </p>
 
   <p>
-    <strong>English</strong> · <a href="README_zh_CN.md">简体中文</a> ·
-    <a href="https://github.com/qiulai22/HMA-OSS/releases/latest">Download latest module</a> ·
-    <a href="https://github.com/qiulai22/HMA-OSS/releases">Changelogs</a>
+    <a href="README_EN.md">English</a> · <strong>简体中文</strong> ·
+    <a href="https://github.com/qiulai22/HMA-OSS/releases/latest">下载最新模块</a> ·
+    <a href="https://github.com/qiulai22/HMA-OSS/releases">更新日志</a>
   </p>
 </div>
 
 > [!NOTE]
-> **HMA-OSS UID** is a personal enhanced fork of [HMA-OSS](https://github.com/frknkrc44/HMA-OSS). It keeps the original Zygisk app hiding features and adds **scoped UID filtering**, Chinese installer/status output, and automated builds and releases.
+> **HMA-OSS UID** 是在 [HMA-OSS](https://github.com/frknkrc44/HMA-OSS) 基础上维护的个人增强分支。保留原版 Zygisk 应用隐藏能力，并新增 **作用域 UID 过滤**、全中文安装与状态提示，以及自动构建发布流程。
 >
-> Requires **ARM64 (arm64-v8a)**, Android 10 (API 29) or newer, and a working Zygisk framework (Magisk / KernelSU / APatch).
+> 仅支持 **ARM64（arm64-v8a）**、Android 10（API 29）及以上，需要可用的 Zygisk 框架（Magisk / KernelSU / APatch）。
 
-## ✨ Highlights
+## ✨ 主要特性
 
-| Feature | Description |
+| 功能 | 说明 |
 | --- | --- |
-| 🛡️ **Scoped UID filtering** | Filters UID queries for apps with HMA hiding enabled, following the same hiding rules. Applies only to normal app UIDs (10xxx–19xxx); system apps, the manager, root managers and shared-UID system apps stay untouched. Rules are generated per caller UID and never truncated: if the target list exceeds the kernel limit, the app is skipped instead of being partially hidden. |
-| 🎛️ **Per-app & global switches** | A global UID filtering switch in Settings, plus an independent "UID filtering" switch on each app's detail page, default hide configuration and bulk configuration wizard. |
-| 💬 **Clear status & reasons** | The app management page labels entries as `Hidden · UID filtering active` / `Hidden · UID filtering off` and groups them by status. When a switch cannot be enabled, a readable Chinese reason is shown. |
-| ⚡ **Reliable publication** | Rules are published after boot completes; republishing happens only when UID-related config or presets change, and obsolete rule generations are pruned automatically. |
-| 🌏 **Chinese localization** | Module installer, signature migration, backup verification, module status descriptions and release notes are all in Chinese. |
-| 🤖 **Automated releases** | Every relevant push to `master` builds the ARM64 native backend, system service, manager APK and migration helper, packages a signed module ZIP and publishes a GitHub Release. |
+| 🛡️ **作用域 UID 过滤** | 按 HMA 隐藏规则过滤目标应用的 UID 查询，只作用于普通应用 UID（10xxx–19xxx）；系统应用、管理器、Root 管理器及共享系统 UID 应用不受影响。规则按调用方 UID 精确生成，超出内核限制时整包跳过，不做部分隐藏。 |
+| 🎛️ **独立开关** | 设置页提供全局 UID 过滤总开关；应用详情页、默认隐藏配置与批量配置向导均提供独立的“UID 过滤”开关。 |
+| 💬 **真实状态反馈** | 应用管理页显示 `已隐藏 · UID 过滤生效` / `已隐藏 · UID 过滤未启用` 并自动分组；无法开启时会用中文说明具体原因。 |
+| ⚡ **可靠的规则发布** | 系统服务在开机完成后生成策略；只有 UID 相关配置或预设发生变化时才重新发布，并自动清理过期规则目录。 |
+| 🌏 **完整中文化** | 模块安装器、签名迁移、备份校验、模块状态说明与更新日志均为中文。 |
+| 🤖 **自动构建发布** | 推送到 `master` 自动编译 ARM64 原生后端、系统服务、管理器 APK 和迁移辅助程序，打包签名模块 ZIP 并发布 Release。 |
 
-## 📦 Installation
+## 📦 安装与使用
 
-1. Download `HMA-OSS-UID-v*.zip` from the [latest release](https://github.com/qiulai22/HMA-OSS/releases/latest).
-2. Flash it in Magisk / KernelSU / APatch and reboot once.
-3. Open the `HMA-OSS UID` manager and confirm that UID filtering is enabled in Settings.
-4. In Manage apps, enable hiding for the target app and toggle its "UID filtering" switch as needed; restart the target app to take effect.
+1. 从 [最新 Release](https://github.com/qiulai22/HMA-OSS/releases/latest) 下载 `HMA-OSS-UID-v*.zip`。
+2. 在 Root 管理器（Magisk / KernelSU / APatch）中刷入模块，重启一次。
+3. 打开 `HMA-OSS UID` 管理器，在“设置”中确认 UID 过滤总开关已开启。
+4. 在应用管理页选择需要隐藏的应用并开启“启用隐藏”，按需打开该应用的“UID 过滤”；重启目标应用后生效。
 
 > [!TIP]
-> **Signing**: the manager is signed with the repository owner's key. If a build signed with a different key is already installed, the module's signature migration will try to keep your configuration; if migration fails, uninstall the old manager first.
+> **签名说明**：管理器使用本仓库维护者自己的密钥签名。如果手机上已安装其他签名的版本，模块内的签名迁移流程会尝试保留配置并迁移；若迁移失败，请先卸载旧管理器再安装。
 
-## 📋 Compatibility
+## 📋 兼容性
 
-| Item | Requirement |
+| 项目 | 要求 |
 | --- | --- |
-| Architecture | ARM64 (arm64-v8a) |
-| Android | Android 10 (API 29) or newer |
-| Framework | Magisk / KernelSU / APatch with Zygisk enabled (e.g. ZygiskNext) |
+| 架构 | ARM64（arm64-v8a） |
+| 系统 | Android 10（API 29）及以上 |
+| 框架 | Magisk / KernelSU / APatch（需启用 Zygisk，如 ZygiskNext） |
 
-## 📝 Versioning & changelogs
+## 📝 版本与更新
 
-- Versions start at `1.0` and increase by `0.1` per build, carrying over every tenth step (`1.0 → 1.1 → … → 1.9 → 2.0`), with an 8-character commit hash such as `v1.2-b1dd2610`.
-- Every release has its own Chinese changelog, archived under [`publication/changelogs/`](publication/changelogs/).
-- The module checks this repository's Releases through `update.json`.
+- 版本号从 `1.0` 开始，每次构建增加 `0.1`，满 10 次进位（`1.0 → 1.1 → … → 1.9 → 2.0`），并保留 8 位提交短哈希，例如 `v1.2-b1dd2610`。
+- 每次发布都会生成**独立的中文更新日志**，归档在 [`publication/changelogs/`](publication/changelogs/)。
+- 模块支持通过 `update.json` 检查本仓库的 Release 更新。
 
-## ℹ️ About the module
+## ℹ️ 关于原模块
 
-Although it's bad practice to detect the installation of specific apps, not every app using root provides random package name support. In this case, detecting root-related apps (such as Fake Location or Storage Isolation) is tantamount to detecting root itself. Some apps also use various loopholes to acquire your app list for fingerprinting or other purposes. This module works as a Zygisk module to hide apps or reject app list requests.
+虽然“检测安装的应用”并不是正确的做法，但并非所有与 root 相关的插件类应用都支持随机包名。一旦检测到安装了此类应用（如 Fake Location、存储空间隔离），与检测到 root 本身区别不大。同时，部分应用会利用各种漏洞获取您的应用列表，用于建立用户画像或进行其他不当用途。本模块可作为 Zygisk 模块隐藏应用列表或特定应用，从而保护隐私。
 
-- Upstream project: [frknkrc44/HMA-OSS](https://github.com/frknkrc44/HMA-OSS)
-- Upstream wiki: <https://github.com/frknkrc44/HMA-OSS/wiki>
+- 上游项目：[frknkrc44/HMA-OSS](https://github.com/frknkrc44/HMA-OSS)
+- 上游 Wiki：<https://github.com/frknkrc44/HMA-OSS/wiki>
 
-## 👥 Credits
+## 👥 致谢
 
-- **frknkrc44** — HMA-OSS developer
-- **Moderate-Qi** — UID filtering author
-- **qiulai22** — HMA-OSS UID maintainer
+- **frknkrc44** — HMA-OSS 原作者
+- **Moderate-Qi** — UID 过滤功能作者
+- **qiulai22** — HMA-OSS UID 维护者
 
 <details>
-<summary>More credits</summary>
+<summary>其他贡献者与致谢</summary>
 
 - [CREDITS.md](CREDITS.md)
-- [Upstream contributors](https://github.com/frknkrc44/HMA-OSS/graphs/contributors)
+- [上游项目贡献者](https://github.com/frknkrc44/HMA-OSS/graphs/contributors)
 
 </details>
