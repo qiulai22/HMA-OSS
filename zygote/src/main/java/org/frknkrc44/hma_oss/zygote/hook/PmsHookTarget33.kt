@@ -5,32 +5,19 @@ import android.content.pm.PackageManager
 import android.os.Binder
 import android.os.Build
 import androidx.annotation.RequiresApi
-import com.v7878.unsafe.Reflection.getDeclaredMethod
 import icu.nullptr.hidemyapplist.common.OSUtils
-import org.frknkrc44.hma_oss.zygote.service.SystemServerHook.classLoader
 import org.frknkrc44.hma_oss.zygote.util.CollectionUtils.firstOrNullWithType
-import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.binderLocalScope
-import org.frknkrc44.hma_oss.zygote.util.ServiceUtils.getPackageNameFromPackageSettings
+import org.frknkrc44.hma_oss.zygote.util.PackageSettingsUtils.getPackageName
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.dumpArgs
 import org.frknkrc44.hma_oss.zygote.util.ZLUtils.getArgument
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.APPS_FILTER_IMPL_CLASS
-import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.COMPUTER_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.COMPUTER_ENGINE_CLASS
 import org.frknkrc44.hma_oss.zygote.util.ZygoteConstants.IPACKAGE_MANAGER_BASE_CLASS
-import java.lang.reflect.Method
 
 @SuppressLint("PrivateApi")
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 open class PmsHookTarget33 : PmsHookTargetBase() {
     override val TAG = "PmsHookTarget33"
-
-    protected open val getPackagesForUidMethod: Method by lazy {
-        getDeclaredMethod(
-            classLoader.loadClass(COMPUTER_CLASS),
-            "getPackagesForUid",
-            Int::class.java,
-        )
-    }
 
     @Suppress("UNCHECKED_CAST")
     override fun load() {
@@ -65,7 +52,7 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
                         methodName,
                         hookData,
                         { Binder.getCallingUid() },
-                        { getPackageNameFromPackageSettings(frame.getArgument(1)) },
+                        { getPackageName(frame.getArgument(1)) },
                         ::getPackagesForUidLocal,
                         null,
                     )
@@ -79,7 +66,7 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
                         methodName,
                         hookData,
                         { Binder.getCallingUid() },
-                        { getPackageNameFromPackageSettings(frame.getArgument(2)) },
+                        { getPackageName(frame.getArgument(2)) },
                         ::getPackagesForUidLocal,
                         null,
                     )
@@ -126,18 +113,11 @@ open class PmsHookTarget33 : PmsHookTargetBase() {
                     methodName,
                     hookData,
                     { frame.getArgument(2) as? Int },
-                    { getPackageNameFromPackageSettings(frame.getArgument(4)) },
-                    {
-                        getPackagesForUidCE(frame.getArgument(1) /* CE */, it)
-                    },
+                    { getPackageName(frame.getArgument(4)) },
+                    ::getPackagesForUidLocal,
                     true,
                 )
             }
         }
-    }
-
-    @Suppress("UNCHECKED_CAST")
-    protected fun getPackagesForUidCE(ce: Any?, uid: Int) = binderLocalScope {
-        getPackagesForUidMethod.invoke(ce, uid) as? Array<String>
     }
 }
