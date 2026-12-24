@@ -44,6 +44,5 @@ with zipfile.ZipFile(apks[0]) as apk, zipfile.ZipFile(target, 'w', zipfile.ZIP_D
     out.writestr('payload/classes.dex', apk.read('classes.dex'))
     out.write(root / 'uid-native/build/arm64-v8a.so', 'payload/zygisk/arm64-v8a.so')
     out.write(root / 'uid-native/install-backend.sh', 'install-backend.sh')
-    out.write(root / 'uid-native/restore-backend.sh', 'restore-backend.sh')
     out.writestr('payload/module.prop', module_prop)
 print(f'Embedded backend payload: {target.stat().st_size} bytes ({module_version}, code {version_code})')
