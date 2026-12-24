@@ -14,8 +14,11 @@ ACTION="$MODDIR/action.sh"
 ACTION_BAK="$MODDIR/action.sh.bak"
 DISABLE="$MODDIR/disable"
 
-# INFO: Resets HMA-OSS's module.prop to its default state which is saved upon installation.
-cp "$MODDIR/module.prop.bak" "$MODDIR/module.prop"
+# INFO: Resets HMA-OSS's module.prop to its default description without keeping a backup file.
+if [ -f "$MODDIR/module.prop" ]; then
+    sed -i 's/^description=.*/description=[⏳ 启动中]/' "$MODDIR/module.prop" 2>/dev/null || true
+fi
+rm -f "$MODDIR/module.prop.bak"
 
 if [ -f "$DISABLE" ]; then
     if [ -f "$ACTION" ] && [ ! -f "$ACTION_BAK" ]; then
