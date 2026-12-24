@@ -11,4 +11,4 @@ chmod +x /data/adb/boot-completed.d/hmaoss.sh
 # remove old update desc files
 rm -f "/data/adb/post-fs-data.d/hmaoss.sh" "/data/adb/post-mount.d/hmaoss.sh"
 
-rm -f "$MODPATH/module.prop.bak"
+cp "$MODPATH/module.prop" "$MODPATH/module.prop.bak"
