@@ -215,7 +215,7 @@ hma_mm_on_exit() {
 }
 
 hma_install_manager() {
-    local apk="$1" output user
+    local apk="$1" output user error
     HMA_MM_USERS="$(hma_mm_users)" || abort "! 无法枚举 Android 用户；已保留现有管理器与数据"
     HMA_MM_FIRST="$(printf '%s\n' "$HMA_MM_USERS" | head -n 1)"
     if [ -z "$HMA_MM_FIRST" ]; then
@@ -229,7 +229,9 @@ hma_install_manager() {
         return 0
     }
     printf '%s\n' "$output"
-    printf '%s\n' "$output" | grep -F 'INSTALL_FAILED_UPDATE_INCOMPATIBLE' >/dev/null || \
+    error="$output"
+    # 原版/其他签名版本或更高版本号会导致覆盖安装失败，需要先卸载旧管理器再安装。
+    printf '%s\n' "$error" | grep -E 'INSTALL_FAILED_UPDATE_INCOMPATIBLE|INSTALL_FAILED_VERSION_DOWNGRADE' >/dev/null || \
         abort "! HMA 管理器更新失败；已保留现有应用与配置"
     # Credential-encrypted data cannot be completely backed up for locked users.
     for user in $HMA_MM_USERS; do
@@ -240,10 +242,10 @@ hma_install_manager() {
             *) abort "! 请先解锁用户 $user 再进行签名迁移；已保留现有管理器与数据" ;;
         esac
     done
-    ui_print "- 正在执行签名迁移：备份 HMA 管理器与配置"
+    ui_print "- 检测到原版或其他签名的 HMA 管理器，正在备份配置并卸载后安装 HMA-OSS UID 管理器"
     hma_mm_backup >> "$MODPATH/manager-migration.log" 2>&1 || hma_mm_fail backup
     ui_print "- 备份校验完成：$HMA_MM_BACKUP"
-    printf '%s\n' "$output" > "$HMA_MM_BACKUP/original-install-error.txt"
+    printf '%s\n' "$error" > "$HMA_MM_BACKUP/original-install-error.txt"
     hma_mm_command pm uninstall "$HMA_MM_PKG" >> "$HMA_MM_BACKUP/migration.log" 2>&1 || hma_mm_fail uninstall
     HMA_MM_REMOVED=1
     echo OLD_MANAGER_REMOVED > "$HMA_MM_BACKUP/status.txt"
